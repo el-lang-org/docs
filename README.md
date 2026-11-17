@@ -40,6 +40,7 @@ docs/
   index.md             Home page
   getting-started/     Tutorials and language fundamentals
   std/                 Core standard-library reference
+  packages/            Ordinary package reference
   contributing/        Architecture and building documentation
   .vitepress/          VitePress config and site theme
 ```

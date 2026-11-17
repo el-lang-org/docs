@@ -7,6 +7,7 @@ el --help
 el --version
 el check [--locked]
 el build [--release] [--locked]
+el b [--release] [--locked]
 el run [--release] [--locked] [-- <arguments>...]
 el r [--release] [--locked] [-- <arguments>...]
 el test [--release] [--locked] [--timeout <seconds>] [<filter>]
@@ -33,7 +34,9 @@ machine code. `--locked` requires the existing `el.lock` to remain unchanged.
 Packages declaring foreign functions require [native FFI consent](/std/ffi).
 Successful checks report these package IDs on standard error.
 
-## el build
+## el build and el b
+
+`el b` is an exact alias for `el build`, with the same options and output.
 
 Checks and builds the manifest's executable target. Library-only packages have
 no executable target and use `el check` instead. `--release` enables
@@ -41,12 +44,30 @@ optimization with the same language semantics; `--locked` applies lockfile
 rules. Each option may occur once in either order.
 
 Outputs are written beneath the manifest root at
-`build/<target-triple>/<debug-or-release>/<package-name>` on Darwin.
-Development builds include debug information and low optimization.
+`build/<target-triple>/<debug-or-release>/<package-name>`.
+Development builds include DWARF line tables and function names with low
+optimization. Release builds omit debug information. Local-variable and type
+debug information are unavailable. See [Debug an EL program](/contributing/building#debug-an-el-program).
 
 With `[native].isolated` libraries, the build also writes
 `<package-name>-ffi-helper` beside the executable. Deploy both files together.
 See [Isolate a native library](/std/ffi#isolate-a-native-library).
+
+## Reuse an unchanged build
+
+`el build`, `el run`, and `el test` reuse their executable when the build inputs
+match the recorded fingerprint. Parsing, resolution, checking, and warnings
+still run on every invocation. Changes to source files, dependency sources,
+the compiler, the profile, or native link options trigger a rebuild.
+
+Build metadata lives beside the executable in `el-build-metadata.toml`.
+Tests use a separate `el-test-build-metadata.toml`; filters and timeouts share
+the same test executable. Missing metadata, executables, or required isolated
+FFI helpers trigger a rebuild.
+
+The fingerprint does not inspect native library files, the linker, or linker
+environment variables. If those change, delete the executable or the project's
+`build` directory to force a rebuild.
 
 ## el run and el r
 
@@ -134,6 +155,47 @@ an `i32` result supplies the process status.
 By default the executable uses the source stem in the current directory.
 `-o` or `--output` selects a path; `--release` enables optimization.
 `elc` has no manifest opt-in for package FFI.
+
+## Warnings and diagnostics
+
+After a successful check, `el check`, `el build`, `el run`, and `el test` print
+warnings to standard error. Warnings never change the exit status. A compilation
+with errors reports only errors. `el lsp` publishes warnings with LSP severity 2.
+
+| Code | Condition |
+| --- | --- |
+| `W0001` | A local binding or parameter is never read. |
+| `W0002` | A private function is never referenced by another function. |
+| `W0003` | A statement follows `return`, `break`, or `continue` in the same block. |
+
+A leading `_` exempts a binding or function from `W0001` or `W0002`. A capture
+counts as a read, and an assignment to a mutable local counts as a use.
+`W0003` reports the first unreachable statement. There is no option to disable
+warnings or treat them as errors.
+
+Save this in a project's `src/main.ell`:
+
+```el
+module Main
+
+# Returns exit status 0; the unused binding demonstrates W0001.
+fn main() -> i32 do
+	unused = 5
+	_kept = 6
+	0
+end
+```
+
+`el check` exits 0 and includes this warning:
+
+```text
+warning[W0001]: unused variable `unused`
+```
+
+Unknown names can include `did you mean` help for values, functions, fields,
+types, and modules. Syntax recovery reports trailing text at the unexpected
+token and an unclosed delimiter at its opening token, while collecting
+independent errors from later statements.
 
 ## Conventions and exit codes
 

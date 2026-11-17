@@ -70,6 +70,11 @@ after a valid `match` subject points at `match`. A malformed number such as
 `100abc` points at the complete token. An unknown value does not also produce a
 spurious `unit` result mismatch.
 
+After a successful check, unused bindings, unused private functions, and
+unreachable statements appear as warnings. A leading `_` exempts intentionally
+unused bindings and functions. Errors suppress warnings. Unknown-name
+diagnostics can include `did you mean` help. See [Warnings and diagnostics](/getting-started/cli#warnings-and-diagnostics).
+
 If diagnostics do not appear, inspect the filetype and connection:
 
 ```vim

@@ -10,6 +10,10 @@ Map construction and every key operation require the key type to implement both
 `Eq` and `Hash`. Each `Map` signature below carries those constraints; the
 key parameter `K` has the bounds `Eq + Hash`; `V` is the value type.
 
+Maps use persistent tries and share unchanged storage between versions.
+`Map.fetch`, `Map.put`, and `Map.remove` take O(log32 n) time. Inserting or
+removing a key allocates O(log32 n) storage; it does not copy the entire map.
+
 ## Functions
 
 ### Map.new

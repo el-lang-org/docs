@@ -17,6 +17,9 @@ match Map.fetch(scores, "Ada") do
 end
 ```
 
+Maps share unchanged storage through persistent tries. Lookup, insertion, and
+removal take O(log32 n) time; an update leaves the previous map unchanged.
+
 Maps iterate in deterministic insertion order. Replacing the value for an
 existing equal key preserves that key's position; removing a key deletes its
 position, and inserting it again appends it at the end:

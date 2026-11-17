@@ -115,6 +115,20 @@ patterns and widening.
   runtime closes its owned resources without executing the skipped frames'
   deferred code. When `main` returns, other actors end without cleanup.
 
+## Runtime failure locations
+
+An unrecoverable failure reports its category and source location to standard
+error when the failing operation has a source origin:
+
+```text
+EL runtime failure: index_out_of_bounds at src/main.ell:5:9
+```
+
+The location names the source file and its one-based line and column. Single-file
+`elc` builds also report locations in embedded prelude files. A failure without
+a source operation, such as stack overflow, prints the category alone. The
+runtime does not print a backtrace or run pending `defer` actions.
+
 ## Whole-file text processing
 
 Whole-file helpers manage their own handle cleanup:

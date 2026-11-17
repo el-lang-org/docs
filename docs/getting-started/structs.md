@@ -17,8 +17,13 @@ user = %User{id: 1, name: "Ada"}
 
 ## Value semantics
 
-Structs have value semantics and no observable identity. Copying a struct is a
-shallow fieldwise copy; immutable reference-backed fields may share storage.
+Structs have value semantics and no observable identity. Immutable fields may
+share storage. With the managed runtime, a struct with nine or more fields is
+an immutable heap record, and copying it copies a reference. Smaller structs
+are copied as aggregates. Equality, ordering, and hashing compare fields.
+
+The representation does not change update behavior or the rules for recursive
+types. See [Recursive data](#recursive-data).
 
 An immutable struct update, `%{value | field: replacement}`, returns a new
 struct with the named field replaced and leaves `value` unchanged. Multiple

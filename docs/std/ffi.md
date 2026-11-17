@@ -20,6 +20,10 @@ Each is a same-line array of quoted strings. Missing arrays are empty, and dupli
 Linker names cannot contain whitespace, control characters, or path separators,
 or start with `-` or `@`.
 
+On Linux, `[native].frameworks` receives a manifest diagnostic. Use
+`libraries` for native link names. Isolated libraries currently require macOS;
+the Linux helper remains pending.
+
 The root package must list every direct or transitive dependency declaring
 `@extern` in its own `[native].allow`. Entries are package IDs. A dependency's
 allowlist cannot grant the root's consent. Successful checks and builds report

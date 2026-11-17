@@ -6,14 +6,17 @@ executables through LLVM. The bootstrap compiler is written in Rust.
 
 The v1 implementation and conformance milestones are complete. The current
 compiler also supports closures, collection libraries, networking, actors,
-tasks, supervision, XML, and package FFI with optional process isolation. The supported native target is Darwin arm64 (`aarch64-apple-darwin`).
+tasks, supervision, XML, terminal UIs, and package FFI with optional process
+isolation. The claimed native target is Darwin arm64 (`aarch64-apple-darwin`).
+Linux aarch64 builds and green actors are available, but its support claim
+awaits the remaining platform work and release gate.
 The [language specifications](https://github.com/el-lang-org/el/tree/main/docs)
 define the behavior described on this site.
 
 ## Install the compiler
 
-Native builds require Rust 1.97.1, LLVM 22.1.8 with shared libraries, and Xcode
-Command Line Tools. Boehm GC 8.2.12 and Unicode 17.0.0 data are vendored in the
+Darwin native builds require Rust 1.100.0, LLVM 23.1.3 with shared libraries,
+and Xcode Command Line Tools. Boehm GC 8.2.12 and Unicode 17.0.0 data are vendored in the
 compiler repository.
 
 ```sh
@@ -25,9 +28,10 @@ el --version
 elc --version
 ```
 
-The Makefile defaults `LLVM_SYS_221_PREFIX` to `/opt/homebrew/opt/llvm`.
-To use another installation, pass `LLVM_SYS_221_PREFIX="/path/to/llvm"`.
-`bin/llvm-config --version` under that prefix must report `22.1.8`.
+On Darwin, the Makefile defaults `LLVM_SYS_231_PREFIX` to
+`/opt/homebrew/opt/llvm`. On Linux, it finds `llvm-config` on `PATH`.
+To use another installation, pass `LLVM_SYS_231_PREFIX="/path/to/llvm"`.
+`bin/llvm-config --version` under that prefix must report `23.1.3`.
 
 `make build` compiles the release binaries with the native backend and managed
 runtime. `make install INSTALL_DIR="/path/to/bin"` installs existing binaries.
@@ -101,8 +105,8 @@ el run --release
 Both runs print `Hello, world!`. `el r` is an alias for `el run`. Pass program
 arguments after `--`, for example `el run -- one two`.
 
-`el build` builds without launching. Executables are named after `package.name`
-and written beneath the manifest root at
+`el build` builds without launching. `el b` is an exact alias. Executables
+are named after `package.name` and written beneath the manifest root at
 `build/<target-triple>/<debug-or-release>/`.
 
 ## Module rules
@@ -116,8 +120,9 @@ With namespace `Hello`, `src/main.ell` defines `Hello.Main`. Modules cannot span
 files or nest declarations. Omitting `[target]` makes a package library-only;
 its modules remain importable by dependencies.
 
-EL compiles for the compiler host. Cross-compilation and Linux native support
-remain deferred.
+EL compiles for the compiler host. Cross-compilation remains deferred.
+See [Linux build prerequisites](/contributing/building#linux-build-prerequisites)
+for the current Linux scope and limitations.
 
 ## Tools and examples
 
@@ -133,4 +138,5 @@ and [native FFI](https://github.com/el-lang-org/el/tree/main/examples/native_ffi
 
 The [actors and tasks guide](/getting-started/concurrency) shows typed messages,
 request replies, and task results. The [Xml reference](/std/xml) describes XML
-parsing and formatting.
+parsing and formatting. The [terminal UI guide](/getting-started/terminal-uis)
+builds an app that also accepts JSON commands over a pipe.

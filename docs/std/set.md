@@ -4,6 +4,9 @@
 Every operation requires `A: Eq + Hash`. Updates return a new set and leave the
 original usable. Adding an existing item preserves its position.
 
+Sets use `Map[A, bool]` internally and share unchanged storage. Membership,
+insertion, and removal take O(log32 n) time.
+
 ## Functions
 
 ### Set.new

@@ -28,6 +28,9 @@ contribution guidance below mirrors the repository's own rules.
 | Toolchain, dependency, build, native prerequisites | [`BUILDING.md`](https://github.com/el-lang-org/el/blob/main/docs/BUILDING.md) |
 | Illustrative programs and examples | [`EXAMPLES.md`](https://github.com/el-lang-org/el/blob/main/docs/EXAMPLES.md) |
 
+The [compiler documentation index](https://github.com/el-lang-org/el/blob/main/docs/README.md)
+links the work queue, active plans, and archived implementation history.
+
 ## Implementation rules
 
 - Follow [`DESIGN.md`](https://github.com/el-lang-org/el/blob/main/docs/DESIGN.md)
@@ -52,8 +55,7 @@ contribution guidance below mirrors the repository's own rules.
 - For backend-sensitive semantics, test development and optimized builds.
 - Before handoff, follow
   [`BUILDING.md`](https://github.com/el-lang-org/el/blob/main/docs/BUILDING.md) and run
-  the workspace checks plus the
-  applicable milestone exit test.
+  `make check` plus the applicable milestone exit test.
 
 See [Building from Source](/contributing/building) for the exact commands and
 [Compiler Architecture](/contributing/architecture) for the stage overview.

@@ -36,6 +36,7 @@ export default defineConfig({
       { text: 'Home', link: '/' },
       { text: 'Getting Started', link: '/getting-started/' },
       { text: 'Standard Library', link: '/std/' },
+      { text: 'Packages', link: '/packages/tui' },
       { text: 'Contributing', link: '/contributing/' },
     ],
     sidebar: {
@@ -59,6 +60,7 @@ export default defineConfig({
             { text: 'IO and the file system', link: '/getting-started/io-and-the-file-system' },
             { text: 'Actors and tasks', link: '/getting-started/concurrency' },
             { text: 'Dependencies', link: '/getting-started/dependencies' },
+            { text: 'Terminal UIs', link: '/getting-started/terminal-uis' },
             { text: 'CLI reference', link: '/getting-started/cli' },
             { text: 'Neovim setup', link: '/getting-started/neovim' },
           ],
@@ -106,9 +108,19 @@ export default defineConfig({
             { text: 'String', link: '/std/string' },
             { text: 'Supervisor', link: '/std/supervisor' },
             { text: 'Task', link: '/std/task' },
+            { text: 'Term', link: '/std/term' },
             { text: 'Time', link: '/std/time' },
             { text: 'Writer', link: '/std/writer' },
             { text: 'Xml', link: '/std/xml' },
+          ],
+        },
+      ],
+      '/packages/': [
+        {
+          text: 'Packages',
+          items: [
+            { text: 'Tui', link: '/packages/tui' },
+            { text: 'Build a terminal UI', link: '/getting-started/terminal-uis' },
           ],
         },
       ],

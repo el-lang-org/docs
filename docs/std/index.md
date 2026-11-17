@@ -24,7 +24,8 @@ Reference signatures display type parameters and bounds, such as
 
 ## I/O and networking
 
-- [IO](/std/io), [File](/std/file), and [ANSI](/std/ansi)
+- [IO](/std/io) and [File](/std/file)
+- [ANSI](/std/ansi) for terminal escape sequences and [Term](/std/term) for raw mode and terminal size
 - [Net](/std/net) for TCP listeners and TCP or TLS client streams
 - [Http](/std/http) for HTTP/1.1 clients, messages, and sequential servers
 - [Native FFI](/std/ffi) for explicitly opted-in C calls and foreign memory
@@ -46,6 +47,11 @@ Reference signatures display type parameters and bounds, such as
 
 Core protocols define static operations. See [Protocols](/getting-started/protocols)
 and [Operators](/getting-started/operators) for arithmetic and Unicode infix dispatch.
+
+## Packages
+
+[Tui](/packages/tui) is an ordinary path dependency in `packages/tui`, built on
+the `Term` and `ANSI` prelude modules. See [Build a terminal UI](/getting-started/terminal-uis).
 
 ## Core callable protocols
 

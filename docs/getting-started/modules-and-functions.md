@@ -19,6 +19,22 @@ Functions are public by default. `private fn` restricts access to the declaring
 module. An omitted return annotation means `unit`. A module cannot declare
 the same function name at multiple arities.
 
+## Names and unused bindings
+
+Value and function names use ASCII `snake_case`. One leading `_` is legal,
+such as `_context` or `_helper`. Names such as `__value`, `_1`, and `_Value`
+are invalid. A lone `_` is a wildcard pattern, not a binding name.
+
+Prefix a binding or parameter with `_` when you intentionally do not read it:
+
+```el
+callback = fn _item: i64, count: i64 -> count + 1 end
+IO.println(Enum.reduce([10, 20, 30], 0, callback)) # 3
+```
+
+Unused bindings and private functions produce warnings after a successful
+check. A leading `_` exempts them. See [Warnings and diagnostics](/getting-started/cli#warnings-and-diagnostics).
+
 ## Explicit generics
 
 Declare PascalCase type parameters in square brackets after the function name.

@@ -4,6 +4,10 @@
 supported Darwin arm64 target. `Net.Stream` implements `Reader` and `Writer`
 with associated `ErrorReason` types. `Net.Listener` implements neither I/O protocol.
 
+Plain TCP is also available in aarch64 Linux builds. TLS remains Darwin-only
+until the Linux OpenSSL implementation lands. Linux green actors currently
+use blocking socket waits. See [Linux build prerequisites](/contributing/building#linux-build-prerequisites).
+
 ## Connections and listeners
 
 ### Net.connect

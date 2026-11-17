@@ -506,12 +506,22 @@ dead. See [Isolate a native library](/std/ffi#isolate-a-native-library).
 
 ## Scheduling and process lifetime
 
-On Darwin arm64, actors use green threads on a work-stealing scheduler.
-`EL_WORKERS=<n>` selects the worker count, which defaults to one per core.
-`EL_SCHEDULER=threads` selects one OS thread per actor. Other targets and
-sanitizer builds use OS threads. Socket, connection, TLS, and isolated FFI waits
-park green actors; DNS resolution and non-isolated foreign calls can block a
-worker.
+Darwin arm64 and aarch64 Linux builds use green threads on a work-stealing
+scheduler. `EL_WORKERS=<n>` selects the worker count, which defaults to one per
+core. `EL_SCHEDULER=threads` selects one OS thread per actor. Other targets and
+sanitizer builds use OS threads.
+
+Each green actor reserves 8 MiB of virtual address space for its stack, with
+256 KiB of headroom for runtime calls. Pages become resident as the stack grows.
+About 7.7 MiB is available for EL frames; deeper recursion ends that actor with
+`{:panic, "stack overflow"}`. A single frame larger than the headroom can still
+hit the guard page and end the process.
+
+On Darwin, socket, connection, TLS, and isolated FFI waits park green actors on
+a kqueue poller. Linux green threads currently use a poller stub, so socket
+waits use the blocking path. DNS resolution and non-isolated foreign calls can
+block a worker. See [Linux build prerequisites](/contributing/building#linux-build-prerequisites)
+for the pending Linux work and host actor-count limit.
 
 When `main` returns, the process ends and remaining actors stop without cleanup.
 Wait for required work before returning from `main`.

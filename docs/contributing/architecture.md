@@ -53,7 +53,8 @@ PEG parse tree -> AST -> name resolution + type checking -> Typed AST
 Milestones M0 through M9 complete v1. M10 adds anonymous functions with
 immutable snapshot captures. Later accepted decisions add syntax and libraries,
 including package FFI, Math protocols, fixed Unicode infix operators,
-character-code literals, actors, tasks, and supervision.
+character-code literals, actors, tasks, supervision, terminal UIs, and node
+trees with an agent protocol.
 See
 [`DESIGN.md`](https://github.com/el-lang-org/el/blob/main/docs/DESIGN.md)
 section 15 for the current roadmap state.
@@ -61,6 +62,8 @@ section 15 for the current roadmap state.
 ## Standard-library boundaries
 
 Modules in `stdlib/` are embedded EL source checked with each compilation.
+Ordinary in-repository packages live in `packages/` and use path dependencies.
+`packages/tui` is such a package; `Term` and `ANSI` are prelude modules.
 Collections, formatting, HTTP policy, file I/O, plain-socket policy, and string
 transformations are implemented in EL. Private runtime interfaces contain
 allocation, platform, foreign-memory, Unicode, and TLS details.
@@ -98,6 +101,16 @@ The type checker, IR implementation, and LLVM backend are split into modules
 by subject. Backend, scheduler, platform, and collector details remain private
 to their implementing crates.
 
+Maps use a runtime-owned persistent trie and an insertion-order vector.
+Core map operations call the private runtime API; code generation retains key
+equality checks. Updates share unchanged nodes and preserve older map values.
+
+Managed structs with nine or more fields use immutable heap records. Smaller
+structs remain aggregates. Field updates construct new values, and comparisons
+use fields rather than reference identity. Unmanaged builds keep aggregate
+structs. Protocol constraints, implementations, and projections use typed
+`ProtocolId` values, so equal spellings in different modules remain distinct.
+
 ## Diagnostics and editor recovery
 
 The parser collects independent syntax errors within and across source files
@@ -105,6 +118,10 @@ before name resolution. Recovery nodes never enter resolution or later stages.
 A failed expression has no EL type. Checker recovery still visits independent
 siblings without inventing `unit` results or repeating errors for a failed binding.
 Invalid programs never reach lowering.
+
+After successful checking, a Typed AST pass reports unused bindings, unused
+private functions, and unreachable statements. Errors suppress warnings.
+Unknown-name diagnostics can include spelling suggestions.
 
 The CLI and language server share source diagnostics, including `E2038` for a
 module header that disagrees with its source path. LSP diagnostics retain notes,
@@ -117,10 +134,17 @@ See [Neovim setup](/getting-started/neovim) for the editor behavior.
 
 ## Actor runtime
 
-Darwin arm64 uses green threads with a work-stealing scheduler. Socket,
-connection, and TLS waits park actors on a kqueue poller. Other blocking native
-calls run on a worker stack; the scheduler can transfer work to a spare thread.
-Other targets and sanitizer builds use one OS thread per actor.
+Darwin arm64 and aarch64 Linux builds use green threads with a work-stealing
+scheduler. Darwin socket, connection, and TLS waits park actors on a kqueue
+poller. Linux currently uses a poller stub and blocking socket waits. Other
+blocking native calls run on a worker stack; the scheduler can transfer work
+to a spare thread. Other targets and sanitizer builds use one OS thread per actor.
+
+Green stacks reserve 8 MiB with 256 KiB of headroom. Context switches update
+the collector's stack bottom without taking its lock. A sharded table holds
+only live actors, each actor reuses its timed-wait entry, and the monitor
+thread sleeps when no actor runs. These changes preserve message and failure
+semantics.
 
 Actor-owned resources enforce runtime ownership. Failure and kill paths close
 owned resources and notify monitors without unwinding skipped EL frames.
