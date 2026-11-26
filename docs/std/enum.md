@@ -205,14 +205,97 @@ end
 all_positive = Enum.all([1, 2, 3], is_positive)   # true
 ```
 
+### Enum.reject
+
+```el
+Enum.reject[I: Iterable](values: I, predicate: (Iterable.Item[I]) -> bool) ->
+  [Iterable.Item[I]]
+```
+
+Returns the items for which `predicate` is false, in order. It is the
+complement of `filter`.
+
+```el
+odd = Enum.reject([1, 2, 3, 4], fn n -> n % 2 == 0 end)   # [1, 3]
+```
+
+### Enum.find
+
+```el
+Enum.find[I: Iterable](values: I, predicate: (Iterable.Item[I]) -> bool) ->
+  Option[Iterable.Item[I]]
+```
+
+Returns `{:some, item}` for the first item that satisfies `predicate`, or
+`:none` when none does, including for an empty `values`. It stops at the match,
+so it also works on an unbounded `Iterable`.
+
+```el
+Enum.find([1, 2, 3], fn n -> n > 1 end)   # {:some, 2}
+Enum.find([1, 2, 3], fn n -> n > 5 end)   # :none
+```
+
+### Enum.count_if
+
+```el
+Enum.count_if[I: Iterable](values: I, predicate: (Iterable.Item[I]) -> bool) ->
+  usize
+```
+
+Returns how many items satisfy `predicate`. It visits every item and returns 0
+for an empty `values`. `Enum.count` counts all items.
+
+```el
+big = Enum.count_if([1, 2, 3], fn n -> n > 1 end)   # 2
+```
+
+### Enum.with_index
+
+```el
+Enum.with_index[I: Iterable](values: I) -> [{Iterable.Item[I], usize}]
+```
+
+Pairs each item with its zero-based position, in order.
+
+```el
+Enum.with_index(["a", "b"])   # [{"a", 0}, {"b", 1}]
+```
+
+### Enum.take
+
+```el
+Enum.take[I: Iterable](values: I, count: usize) -> [Iterable.Item[I]]
+```
+
+Returns the first `count` items, in order, or every item when there are fewer.
+It stops after the last item it returns, so it terminates on an unbounded
+`Iterable`. With a `count` of 0 it returns `[]` without advancing the cursor.
+
+```el
+Enum.take([1, 2, 3], 2)   # [1, 2]
+```
+
+### Enum.drop
+
+```el
+Enum.drop[I: Iterable](values: I, count: usize) -> [Iterable.Item[I]]
+```
+
+Returns the items after the first `count`, in order. It returns `[]` when
+`values` has `count` or fewer items, and every item when `count` is 0.
+
+```el
+Enum.drop([1, 2, 3], 2)   # [3]
+```
+
 ## Notes
 
-- `to_list`, `map`, and `filter` always return lists, because v1 has no
+- `to_list`, `map`, `filter`, `reject`, `with_index`, `take`, and `drop` always return lists, because v1 has no
   higher-kinded abstraction for reconstructing an arbitrary input container.
 - On maps the item type is always `{key, value}`, and order is insertion order.
 - Callbacks accept named function values, anonymous functions, and capture
   shorthand such as `&(&1 * &1)`.
-- Sorting, searching, zipping, chunking, and similar conveniences are ordinary
+- Sorting, zipping, chunking, and similar conveniences are ordinary
   future library growth rather than v1 language surface.
 - `Enum` list-producing operations are O(n) and allocate fresh logical values.
 

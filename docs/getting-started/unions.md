@@ -62,8 +62,21 @@ end
 Tagged alternatives use structural patterns such as `{:ok, value}`.
 
 ::: note
-General unions do not automatically implement protocols and cannot be an
-`impl` target in v1; match the union before calling member-specific behavior.
+A union cannot be an `impl` target in v1. The one protocol it implements is
+`Show`, when every member does, so a union value prints as its current member:
+
+```el
+parsed: {:ok, i64} | {:error, string} = {:error, "bad digit"}
+IO.println("parsed: #{parsed}")   # parsed: {:error, "bad digit"}
+
+label: string | :none = "none"
+IO.println(label)                 # "none"
+```
+
+A `string` member is quoted, so `"none"` stays distinct from `:none`. A union
+with a member that lacks `Show`, such as `f64 | :none`, is rejected (`E2120`).
+For any other protocol, match the union before calling member-specific
+behavior.
 :::
 
 ## Overlap errors

@@ -180,7 +180,8 @@ Acronyms and `index.ell` receive no special treatment.
 
 ## Name resolution and visibility
 
-EL has no imports or module aliases. Current-module functions use bare names;
+EL has no imports. A file can shorten qualified module paths with `@alias`
+(see below). Current-module functions use bare names;
 other modules use qualified names:
 
 ```el
@@ -200,6 +201,38 @@ qualified functions, with no bare function imports.
 
 Structs, aliases, protocols, implementations, and ordinary struct fields are
 public. Opaque resource structs hide their fields and construction.
+
+### Module aliases
+
+`@alias` shortens a module path for the rest of one file. Aliases come directly
+after the `module` header, one per line, before every other declaration:
+
+```el
+module Main
+
+@alias Shapes.Area
+@alias Txt = String
+
+fn main() -> i32 do
+	rect = %Area.Rect{width: 3, height: 4}
+	IO.println("area #{Area.of(rect)}")
+	IO.println(Txt.downcase("DONE"))
+	0
+end
+```
+
+`@alias Shapes.Area` binds the last segment, `Area`; `@alias Txt = String`
+binds `Txt`. An alias applies only to its file and is not exported. Only the
+first segment of a qualified path is replaced, so a bare `Area` or `Rect` is
+not an alias, and an alias never brings an unqualified name into scope. The
+target must name a package module, a dependency module, or a prelude module;
+otherwise the resolver reports `E2025`.
+
+An alias name that matches a module root, a dependency namespace, or a prelude
+protocol such as `Show` is an error (`E2189`), as is one that matches a type,
+protocol, or alias declared in the file (`E2190`). An alias that nothing uses
+gets `W0004`. An `@alias` after another declaration is a syntax error. The
+language server resolves aliases in hover and completion.
 
 ## Comments
 

@@ -196,7 +196,9 @@ Run the full contributor check in the compiler checkout:
 make check
 ```
 
-`make test` runs formatting, Clippy, and workspace tests without LLVM.
+`make test` runs formatting, Clippy, workspace tests, the Python tool tests, and
+`python3 tools/diagnostic_inventory.py --check` without LLVM. If the inventory
+check fails, regenerate it as the diagnostics README describes.
 `make test-native` runs feature-enabled Clippy, backend, runtime, CLI, and
 native tests with LLVM and a C toolchain. It includes GC stress and the
 managed allocation-failure test. Workspace tests alone do not run the

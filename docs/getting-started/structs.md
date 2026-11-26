@@ -15,6 +15,25 @@ end
 user = %User{id: 1, name: "Ada"}
 ```
 
+A field name alone stands for `name: name` in a struct literal, a struct
+update, and a struct pattern. Punned and explicit fields mix in any order:
+
+```el
+id: u64 = 1
+name = "Ada"
+user = %User{id, name}
+renamed = %{user | name: "Grace"}
+older = %{user | id: 2, name}
+
+match user do
+	%User{id, name: "Ada"} -> id
+	_ -> 0
+end
+```
+
+In a literal or update the name must be a visible local. In a pattern it binds
+a new local. A map entry always needs `=>`, so `%{key}` is a syntax error.
+
 ## Value semantics
 
 Structs have value semantics and no observable identity. Immutable fields may

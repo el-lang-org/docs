@@ -1,7 +1,18 @@
 # Assert
 
 Assertions return `Assert.Result = :ok | {:error, string}`. Failures are values;
-`with` stops at the first failed assertion.
+postfix `?` returns the first failed assertion from a test, so the assertions
+after it do not run:
+
+```el
+fn test_arithmetic() -> Assert.Result do
+	Assert.equal(1 + 1, 2)?
+	Assert.that(2 > 1, "two exceeds one")?
+	:ok
+end
+```
+
+A `with :ok <- ...` chain stops at the first failure too.
 
 ## Functions
 

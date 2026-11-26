@@ -126,13 +126,19 @@
     "Enum.any",
     "Enum.at",
     "Enum.count",
+    "Enum.count_if",
+    "Enum.drop",
     "Enum.each",
     "Enum.filter",
+    "Enum.find",
     "Enum.frequencies",
     "Enum.map",
     "Enum.reduce",
     "Enum.reduce_while",
-    "Enum.to_list"
+    "Enum.reject",
+    "Enum.take",
+    "Enum.to_list",
+    "Enum.with_index"
   ],
   "ffi": [
     "Ffi.alloc",
@@ -230,7 +236,9 @@
     "JSON.format"
   ],
   "list": [
-    "List.reverse"
+    "List.delete_at",
+    "List.reverse",
+    "List.update_at"
   ],
   "log": [
     "Log.debug",

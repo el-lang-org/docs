@@ -201,6 +201,75 @@ end
 An `else` arm that no clause can reach is rejected, as is `else` on a `with`
 whose clauses cannot fail.
 
+## Pattern bindings with else
+
+A tuple, list, struct, bitstring, string-prefix, or literal pattern can stand
+on the left of `=`. Its names are immutable bindings for the rest of the
+enclosing block. An `else` clause handles the values that do not match, so the
+success path stays at one level instead of nesting a `match` per step:
+
+```el
+# Adds two decimal strings, or returns the message for the first bad one.
+fn add(left: string, right: string) -> {:ok, i64} | {:error, string} do
+	{:ok, a} = String.to_integer(left, 10) else
+		{:error, _, message} -> return {:error, "left: #{message}"}
+	end
+	{:ok, b} = String.to_integer(right, 10) else
+		{:error, _, message} -> return {:error, "right: #{message}"}
+	end
+	{:ok, a + b}
+end
+```
+
+The value is evaluated once. Each `else` arm must end in `return`, `break`, or
+`continue`; an arm that falls through is a syntax error. Without `else`, the
+pattern must cover every value, as in `{host, port} = address`; a refutable
+pattern without `else` is a non-exhaustive match (`E2126`). A bare name never
+takes `else`, and a pattern binding is never `mut`. `else` follows the value on
+the same line, and the first arm is a `pattern ->` header. A typed pattern such
+as `n: {:ok, i64} = value` is a pattern binding only with `else`.
+
+## Propagate failures with `?`
+
+Postfix `?` unwraps one operation and returns any other result from the
+enclosing function. It has no space before it:
+
+```el
+# Adds two decimal strings, or returns the first parse failure unchanged.
+fn add(left: string, right: string) -> {:ok, i64} | {:error, string} do
+	a = parse(left)?
+	b = parse(right)?
+	{:ok, a + b}
+end
+```
+
+The operand must be a union with exactly one success member: `{:ok, T}`,
+`{:some, T}`, or `:ok`. On that member `e?` is the payload `T`, or `unit` for
+`:ok`. Every other member is returned from the innermost function or
+anonymous function, after deferred cleanup runs. Each such member must fit the
+function's result type, exactly or by widening, or `el check` reports it at the
+`?`:
+
+```text
+error[E2186]: `?` can return `{:error, string}`, which does not fit result type `:none | {:ok, i64}`
+```
+
+An operand with no success member or more than one is `E2185`, and one that
+cannot fail is `E2187`. In a pipeline, `x |> f()?` means `(x |> f())?`. A
+deferred block cannot use `?` (`E2142`).
+
+An anonymous function takes its result type from the expected function type.
+When none fixes it, the checker infers one from the body plus each failure, so
+a `map` callback needs no annotation:
+
+```el
+results = Enum.map(["1", "x"], fn text -> {:ok, parse(text)? * 2} end)
+```
+
+If the body does not check without a result type, `E2188` asks for an
+annotation. `?` is shorthand for a `with` that returns each failure; a
+`with :ok <- ...` chain stays valid.
+
 ## The `Option` type
 
 Positional lookup and similar operations return the reserved core prelude type

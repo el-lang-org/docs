@@ -11,6 +11,9 @@ missing: Option[i64] = Enum.at([10, 20, 30], 3)  # :none
 
 minimum: i64 = 0
 positive = Enum.filter([-2, 0, 3], fn value -> value > minimum end) # [3]
+first = Enum.find([5, 8, 12], fn value -> value > 6 end) # {:some, 8}
+first_two = Enum.take([5, 8, 12], 2)                       # [5, 8]
+indexed = Enum.with_index(["a", "b"])                      # [{"a", 0}, {"b", 1}]
 has_positive = Enum.any([-2, -1, 3], &(&1 > 0)) # true
 all_positive = Enum.all([1, 2, 3], &(&1 > 0))   # true
 ```

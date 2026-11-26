@@ -22,6 +22,33 @@ value:
 reversed = List.reverse([1, 2, 3])   # [3, 2, 1]
 ```
 
+### List.update_at
+
+```el
+List.update_at[A](values: [A], index: usize, function: (A) -> A) -> [A]
+```
+
+Returns a copy of `values` with the item at zero-based `index` replaced by
+`function(item)`. It calls `function` once, and only when `index` is in range.
+It returns `values` unchanged when `index` is out of range. It is O(n).
+
+```el
+List.update_at([1, 2, 3], 1, fn n -> n * 10 end)   # [1, 20, 3]
+```
+
+### List.delete_at
+
+```el
+List.delete_at[A](values: [A], index: usize) -> [A]
+```
+
+Returns a copy of `values` without the item at zero-based `index`, or `values`
+unchanged when `index` is out of range. It is O(n).
+
+```el
+List.delete_at([1, 2, 3], 0)   # [2, 3]
+```
+
 ## Notes
 
 List patterns support the empty list and head/tail decomposition (`[]`,

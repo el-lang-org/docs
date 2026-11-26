@@ -167,6 +167,7 @@ with errors reports only errors. `el lsp` publishes warnings with LSP severity 2
 | `W0001` | A local binding or parameter is never read. |
 | `W0002` | A private function is never referenced by another function. |
 | `W0003` | A statement follows `return`, `break`, or `continue` in the same block. |
+| `W0004` | A module alias (`@alias`) is never used. |
 
 A leading `_` exempts a binding or function from `W0001` or `W0002`. A capture
 counts as a read, and an assignment to a mutable local counts as a use.
