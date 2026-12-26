@@ -117,8 +117,8 @@ watch(taskGroup, follow)
         <div class="panel">
           <h1>{{ HEADLINE }}</h1>
           <p>{{ TAGLINE }}</p>
-          <CodeSnippet :lines="data.code.hero" />
           <a class="read-more" :href="withBase('/getting-started/')">Get started</a>
+          <CodeSnippet :lines="data.code.hero" />
           <p v-if="!statesFailed" class="caption" :class="{ hidden: !isAtTop }">
             The shape is every state of one model of el's scheduler, all {{ counts.states }}. Drag to turn it, or pick a point to
             step through it.
