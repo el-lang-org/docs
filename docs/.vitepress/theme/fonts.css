@@ -1,0 +1,14 @@
+/* Only the Latin files: the full stylesheet of M PLUS 1 Code lists 120, most of them for Japanese. */
+@font-face {
+  font-family: 'Host Grotesk Variable';
+  font-weight: 300 800;
+  font-display: swap;
+  src: url('@fontsource-variable/host-grotesk/files/host-grotesk-latin-wght-normal.woff2') format('woff2');
+}
+
+@font-face {
+  font-family: 'M PLUS 1 Code Variable';
+  font-weight: 100 700;
+  font-display: swap;
+  src: url('@fontsource-variable/m-plus-1-code/files/m-plus-1-code-latin-wght-normal.woff2') format('woff2');
+}
