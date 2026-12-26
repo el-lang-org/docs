@@ -11,15 +11,19 @@ export const snippets = {
   hero: `"Tea, cake, soup"
 |> String.downcase()
 |> String.split(", ")
-|> Enum.map(fn item ->
-		match item do
-			"tea" -> {:ok, 3}
-			"cake" -> {:ok, 5}
-			other -> {:error, "no #{other}"}
-		end :: {:ok, i64} | {:error, string}
-	end)
+|> Enum.map(price)
 |> IO.println()
-> [{:ok, 3}, {:ok, 5}, {:error, "no soup"}]`,
+> [{:ok, 3}, {:ok, 5}, {:error, "no soup"}]
+
+@type Price = {:ok, i64} | {:error, string}
+
+fn price(item: string) -> Price do
+	match item do
+		"tea" -> {:ok, 3}
+		"cake" -> {:ok, 5}
+		other -> {:error, "no #{other}"}
+	end
+end`,
 
   immutable: `n = 0
 n := n + 1
