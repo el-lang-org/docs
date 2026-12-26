@@ -1,3 +1,7 @@
+.home {
+  --panel: min(440px, 33vw);
+}
+
 .home .stage {
   position: fixed;
   inset: 0;
@@ -73,7 +77,7 @@
   display: flex;
   flex-direction: column;
   justify-content: center;
-  width: min(440px, 33vw);
+  width: var(--panel);
   min-height: 100vh;
   padding: 70px 0 90px;
 }
@@ -104,14 +108,57 @@
   color: #fff;
 }
 
-.panel pre {
+.panel .snippet {
   margin-top: 20px;
   padding: 2px 0 2px 16px;
   overflow-x: auto;
-  font: 400 13.5px/1.65 var(--vp-font-family-mono);
+  font: 400 15px/1.6 var(--vp-font-family-mono);
   tab-size: 2;
-  background: none !important;
+  color: #e2e9f4;
   box-shadow: inset 1px 0 rgb(255 255 255 / 20%);
+  scrollbar-width: thin;
+  scrollbar-color: #2c3646 transparent;
+}
+
+.snippet code > span {
+  display: block;
+  min-height: 1.6em;
+  transition: background 0.2s;
+}
+
+.snippet .lit {
+  background: rgb(255 106 43 / 24%);
+}
+
+.snippet .result {
+  color: #fff;
+}
+
+/* The rule beside the code lights up where el has something to say. */
+.snippet .error {
+  margin-left: -16px;
+  padding-left: 16px;
+  color: #ff8a57;
+  white-space: pre-wrap;
+  box-shadow: inset 2px 0 var(--hot);
+}
+
+.snippet .printed {
+  color: #fff;
+}
+
+.snippet .command::before,
+.snippet .printed::before {
+  content: '$ ';
+  color: var(--dim);
+}
+
+.snippet .printed::before {
+  content: '> ';
+}
+
+.panel .call {
+  margin-top: 14px;
 }
 
 .panel .read-more {
@@ -281,7 +328,7 @@
   right: var(--edge);
   bottom: 0;
   /* Under the picture, clear of the panel. */
-  left: calc(var(--edge) + min(440px, 33vw) + 40px);
+  left: calc(var(--edge) + var(--panel) + 40px);
   z-index: 9;
   display: flex;
   gap: 10px;
@@ -394,9 +441,18 @@
 
   .panel p,
   .panel .choices,
-  .panel pre,
+  .panel .snippet,
   .panel .facts {
     margin-top: 11px;
+  }
+
+  .panel .snippet {
+    font-size: 14px;
+    line-height: 1.5;
+  }
+
+  .snippet code > span {
+    min-height: 1.5em;
   }
 
   .home .feature:not(.hero) .panel {
@@ -420,7 +476,18 @@
 }
 
 /* The picture is small here: its less telling labels would run into each other. */
+@media (max-width: 1240px) {
+  .home {
+    --panel: max(33vw, 374px);
+  }
+
+  .panel .snippet {
+    font-size: 14px;
+  }
+}
+
 @media (max-width: 1100px) {
+
   .home .feature-links,
   .stage-labels .wide-only {
     display: none;
@@ -494,6 +561,11 @@
 
   .panel .steps {
     max-height: none;
+  }
+
+  /* Fits the widest line, 49 columns, down to a screen 360 pixels wide. */
+  .panel .snippet {
+    font-size: clamp(12px, 3.45vw, 13.4px);
   }
 
   .stage-labels div {

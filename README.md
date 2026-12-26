@@ -98,7 +98,9 @@ that command yet. The script stores only the names of public functions.
 
 ## Home page
 
-The words are in `docs/.vitepress/theme/home/`, starting with `features.ts`. The
+The features are in `docs/.vitepress/theme/home/features.ts` and their code is in
+`snippets.ts`. Every snippet compiles with el at commit 8416acc, or fails with
+the error shown, once the names it leaves out are defined. The
 `hero` and `features` of `docs/index.md` are not shown.
 
 The page shows data recorded from el at commit 8416acc:

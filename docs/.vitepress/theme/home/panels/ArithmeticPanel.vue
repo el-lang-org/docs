@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { computed, ref, watchEffect } from 'vue'
+import CodeSnippet from './CodeSnippet.vue'
 import type { PanelProps } from './props'
 
 const props = defineProps<PanelProps>()
@@ -20,13 +21,10 @@ defineExpose({ scrub: (position: number) => (selected.value = Math.round(positio
 </script>
 
 <template>
+  <CodeSnippet :lines="data.code.arithmetic" />
   <p>
-    Each column is one operation and the time Z3 took to prove it for every input, on a log scale. Point along the row
-    to read one.
+    Z3 proved {{ data.proofs.length }} operations for every input, but not <code>**</code>. Each column is one of them.
   </p>
   <input v-model.number="selected" type="range" min="0" :max="last" aria-label="Operation" :aria-valuetext="`${proof.operation}, ${proof.time}`">
-  <div class="output">
-    <b>{{ proof.operation }}</b>
-    <div>{{ proof.conditions }} conditions, solved in {{ proof.time }}</div>
-  </div>
+  <div class="output"><b>{{ proof.operation }}</b> {{ proof.conditions }} conditions, proved in {{ proof.time }}</div>
 </template>

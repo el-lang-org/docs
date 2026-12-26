@@ -2,6 +2,7 @@
 import { computed, ref, watchEffect } from 'vue'
 import type { PanelProps } from './props'
 import ChoiceButtons from './ChoiceButtons.vue'
+import CodeSnippet from './CodeSnippet.vue'
 import { along } from './walk'
 
 const props = defineProps<PanelProps>()
@@ -13,6 +14,8 @@ const choices = [
 ]
 const choice = ref('circle')
 const run = computed(() => area.runs[choice.value])
+/** The arm that each run takes, as a line of the snippet. */
+const arms: Record<string, number> = { circle: 3, rect: 4, point: 5, large: 4 }
 /** The step that only the `:point` arm leads to. */
 const pointArm = area.edges.find(([, , reason]) => reason === ':point')![1]
 
@@ -26,14 +29,10 @@ watchEffect(() => {
 </script>
 
 <template>
-  <div v-html="data.code.match" />
+  <CodeSnippet v-if="run" :lines="data.code.match" :lit="[arms[choice]]" />
+  <CodeSnippet v-else :lines="data.code.matchMissing" />
   <ChoiceButtons v-model="choice" :choices="choices" />
-  <div class="output" role="status">
-    <template v-if="!run">
-      <div><b>error[E2126]</b>: non-exhaustive match</div>
-      <i>help: add the missing cases or a wildcard/binding catch-all arm</i>
-    </template>
-    <template v-else-if="run.result === null">The program stops: <b>integer overflow</b></template>
-    <template v-else>area({{ run.input }}) is <b>{{ run.result }}</b></template>
+  <div role="status">
+    <CodeSnippet v-if="run" class="call" :lines="run.call" />
   </div>
 </template>

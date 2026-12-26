@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { computed, ref, watchEffect } from 'vue'
+import CodeSnippet from './CodeSnippet.vue'
 import type { PanelProps } from './props'
 
 const props = defineProps<PanelProps>()
@@ -18,15 +19,10 @@ defineExpose({ scrub: (position: number) => (selected.value = Math.round(positio
 </script>
 
 <template>
-  <p>
-    Here a test joins fields with a comma and splits them again. Input {{ firstFailure + 1 }} broke it. Each point is
-    one run, and its height is the size of the input.
-  </p>
+  <CodeSnippet :lines="data.code.property" />
   <input v-model.number="selected" type="range" min="0" :max="shrink.length - 1" aria-label="Run" :aria-valuetext="`Run ${selected + 1}, ${run.passes ? 'passes' : 'fails'}`">
   <div class="output">
-    <i>Run {{ selected + 1 }}</i>
-    <div>{{ run.input.slice(0, 190) }}</div>
-    <div v-if="run.passes">passes</div>
-    <b v-else>fails</b>
+    <i># run {{ selected + 1 }} of {{ shrink.length }}</i>
+    <div>{{ run.input.slice(0, 190) }} <template v-if="run.passes">passes</template><b v-else>fails</b></div>
   </div>
 </template>

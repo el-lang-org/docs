@@ -7,6 +7,7 @@ import { data } from './home.data.mjs'
 import ActorsPanel from './panels/ActorsPanel.vue'
 import ArithmeticPanel from './panels/ArithmeticPanel.vue'
 import ChecksPanel from './panels/ChecksPanel.vue'
+import CodeSnippet from './panels/CodeSnippet.vue'
 import ErrorsPanel from './panels/ErrorsPanel.vue'
 import ImmutablePanel from './panels/ImmutablePanel.vue'
 import MatchPanel from './panels/MatchPanel.vue'
@@ -116,6 +117,7 @@ watch(taskGroup, follow)
         <div class="panel">
           <h1>{{ HEADLINE }}</h1>
           <p>{{ TAGLINE }}</p>
+          <CodeSnippet :lines="data.code.hero" />
           <a class="read-more" :href="withBase('/getting-started/')">Get started</a>
           <p v-if="!statesFailed" class="caption" :class="{ hidden: !isAtTop }">
             The shape is every state of one model of el's scheduler, all {{ counts.states }}. Drag to turn it, or pick a point to
@@ -128,12 +130,10 @@ watch(taskGroup, follow)
         <span :id="feature.key" class="anchor" />
         <div class="panel">
           <h2>{{ feature.name }}</h2>
-          <!-- eslint-disable-next-line vue/no-v-html -->
-          <p v-html="feature.text" />
-          <small v-if="feature.conditions">{{ feature.conditions }}</small>
           <ActorsPanel v-if="feature.key === 'actors'" :ref="(panel: any) => (live.actors = panel ?? undefined)" :data="data" :stage="stage" :states="states" :failed="statesFailed" />
           <TasksPanel v-else-if="feature.key === 'tasks'" v-model="taskGroup" :data="data" :stage="stage" />
           <component :is="panels[feature.key]" v-else :ref="(panel: any) => (live[feature.key] = panel ?? undefined)" :data="data" :stage="stage" />
+          <small v-if="feature.conditions">{{ feature.conditions }}</small>
           <a v-if="feature.link" class="read-more" :href="withBase(feature.link)">Read more<span class="visually-hidden"> about {{ feature.name }}</span></a>
         </div>
       </section>

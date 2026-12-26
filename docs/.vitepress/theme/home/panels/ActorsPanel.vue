@@ -1,10 +1,17 @@
 <script setup lang="ts">
 import { computed, nextTick, onUnmounted, ref, watchEffect } from 'vue'
+import ChoiceButtons from './ChoiceButtons.vue'
+import CodeSnippet from './CodeSnippet.vue'
 import type { PanelProps } from './props'
 import type { States, Step } from '../states'
 
 const props = defineProps<PanelProps & { states?: States; failed: boolean }>()
 
+const views = [
+  { value: 'code' as const, text: 'The code' },
+  { value: 'model' as const, text: 'Step through the scheduler' },
+]
+const view = ref<'code' | 'model'>('code')
 const trail = ref([0])
 const showsBug = ref(false)
 const current = computed(() => trail.value.at(-1)!)
@@ -22,6 +29,7 @@ onUnmounted(stop)
 
 function start(state: number) {
   stop()
+  view.value = 'model'
   showsBug.value = false
   trail.value = [state]
 }
@@ -63,42 +71,46 @@ defineExpose({ start })
 </script>
 
 <template>
-  <p>
-    One actor's blocking call never holds up the others. A monitor gives its processor to another worker, and the model
-    tries every order of that. No two workers ever run one processor, and no ready actor is left behind.
-  </p>
-  <template v-if="showsBug">
-    <dl class="facts">
-      <dt>The change</dt>
-      <dd>A worker checks that it still owns its processor and takes it back in two steps instead of one.</dd>
-      <dt>Found</dt>
-      <dd>After {{ data.handoverBug.length }} steps, two workers run one processor.</dd>
-    </dl>
-    <ol class="steps" tabindex="0" aria-label="Steps to the bug">
-      <li v-for="([thread, text], i) in data.handoverBug" :key="i"><b>{{ thread }}</b>{{ text }}</li>
-    </ol>
-  </template>
-  <template v-else-if="states">
-    <dl class="facts">
-      <dt>State</dt>
-      <dd>{{ current.toLocaleString('en-US') }}, step {{ states.depth(current) }} from the start</dd>
-      <template v-for="[name, value] in facts" :key="name">
-        <dt>{{ name }}</dt>
-        <dd>{{ value }}</dd>
-      </template>
-    </dl>
-    <p class="visually-hidden" role="status">{{ news }}</p>
-    <div ref="list" class="steps" tabindex="-1">
-      <button v-for="(exit, i) in exits" :key="i" type="button" @click="press(exit)">
-        <b>{{ exit.thread }}</b>{{ exit.text }}
-      </button>
-      <p v-if="!exits.length">Both actors have ended. Nothing is left to do.</p>
+  <ChoiceButtons v-model="view" :choices="views" />
+  <CodeSnippet v-if="view === 'code'" :lines="data.code.actors" />
+  <template v-else>
+    <p>
+      Every order in which a worker can hand its processor over during a blocking call. No two workers ever run one
+      processor.
+    </p>
+    <template v-if="showsBug">
+      <dl class="facts">
+        <dt>The change</dt>
+        <dd>A worker checks that it still owns its processor and takes it back in two steps instead of one.</dd>
+        <dt>Found</dt>
+        <dd>After {{ data.handoverBug.length }} steps, two workers run one processor.</dd>
+      </dl>
+      <ol class="steps" tabindex="0" aria-label="Steps to the bug">
+        <li v-for="([thread, text], i) in data.handoverBug" :key="i"><b>{{ thread }}</b>{{ text }}</li>
+      </ol>
+    </template>
+    <template v-else-if="states">
+      <dl class="facts">
+        <dt>State</dt>
+        <dd>{{ current.toLocaleString('en-US') }}, step {{ states.depth(current) }} from the start</dd>
+        <template v-for="[name, value] in facts" :key="name">
+          <dt>{{ name }}</dt>
+          <dd>{{ value }}</dd>
+        </template>
+      </dl>
+      <p class="visually-hidden" role="status">{{ news }}</p>
+      <div ref="list" class="steps" tabindex="-1">
+        <button v-for="(exit, i) in exits" :key="i" type="button" @click="press(exit)">
+          <b>{{ exit.thread }}</b>{{ exit.text }}
+        </button>
+        <p v-if="!exits.length">Both actors have ended. Nothing is left to do.</p>
+      </div>
+    </template>
+    <p v-else-if="failed">The states didn't load, so there is nothing to step through. Reload the page to try again.</p>
+    <div class="choices">
+      <button type="button" :disabled="!states" @click="start(0)">Start again</button>
+      <button type="button" :disabled="!states" @click="runToEnd">Run to the end</button>
+      <button type="button" @click="showBug">Show a bug it catches</button>
     </div>
   </template>
-  <p v-else-if="failed">The states didn't load, so there is nothing to step through. Reload the page to try again.</p>
-  <div class="choices">
-    <button type="button" :disabled="!states" @click="start(0)">Start again</button>
-    <button type="button" :disabled="!states" @click="runToEnd">Run to the end</button>
-    <button type="button" @click="showBug">Show a bug it catches</button>
-  </div>
 </template>
