@@ -1,5 +1,6 @@
 export const HEADLINE = 'Know what your code will do.'
-export const TAGLINE = 'el is Elixir-inspired, statically typed, compiled to native code.'
+// The no-break spaces keep the last sentence on one line.
+export const TAGLINE = 'Statically typed. Compiled to native code. Syntax\u00a0inspired\u00a0by\u00a0Elixir.'
 
 /** How large the scheduler model in states.bin is. */
 export const SCHEDULER = { states: 22424, steps: 62231 }
