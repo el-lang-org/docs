@@ -15,6 +15,7 @@ import MemoryPanel from './panels/MemoryPanel.vue'
 import PropertyPanel from './panels/PropertyPanel.vue'
 import TasksPanel from './panels/TasksPanel.vue'
 import TypesPanel from './panels/TypesPanel.vue'
+import { isNarrow } from './stage/camera'
 import type { SceneKey, Stage } from './stage/stage'
 import { loadStates, type States } from './states'
 import './home.css'
@@ -48,6 +49,8 @@ const taskGroup = ref<'race' | 'all'>('race')
 const current = ref(-1)
 const isAtTop = ref(true)
 const showsFeatureLinks = ref(false)
+const canMove = ref(false)
+const isPaused = ref(false)
 
 function sceneOf(feature: number): SceneKey {
   const key = features[feature]?.key ?? 'actors'
@@ -56,12 +59,12 @@ function sceneOf(feature: number): SceneKey {
 
 /** Finds the two sections being read between, and how far along one is. */
 function follow() {
-  const isNarrow = window.matchMedia('(max-width: 820px)').matches
+  const narrow = isNarrow()
   const height = window.innerHeight
-  const line = height * (isNarrow ? 0.72 : 0.5)
+  const line = height * (narrow ? 0.72 : 0.5)
   const middles = [hero.value!, ...featureElements.value].map((element, i) => {
     const { top, height: length } = element.getBoundingClientRect()
-    return top + (isNarrow ? height * (i ? 0.66 : 0.5) : length / 2)
+    return top + (narrow ? height * (i ? 0.66 : 0.5) : length / 2)
   })
   const from = Math.max(0, middles.findLastIndex((middle) => middle < line))
   const to = Math.min(from + 1, middles.length - 1)
@@ -92,6 +95,7 @@ onMounted(async () => {
   const { Stage } = await import('./stage/stage')
   if (!isMounted) return
   stage.value = new Stage(canvas.value!, labels.value!, data, { pick, scrub: (scene, position) => live[scene]?.scrub?.(position) })
+  canMove.value = stage.value.canMove
   follow()
 })
 onUnmounted(() => {
@@ -102,6 +106,7 @@ onUnmounted(() => {
 })
 watch([stage, states], () => states.value && stage.value?.setStates(states.value))
 watch(taskGroup, follow)
+watch(isPaused, (paused) => stage.value?.setPaused(paused))
 </script>
 
 <template>
@@ -119,10 +124,11 @@ watch(taskGroup, follow)
           <p>{{ TAGLINE }}</p>
           <a class="read-more" :href="withBase('/getting-started/')">Get started</a>
           <CodeSnippet :lines="data.code.hero" />
-          <p v-if="!statesFailed" class="caption" :class="{ hidden: !isAtTop }">
+          <div v-if="!statesFailed" class="caption" :class="{ hidden: !isAtTop }">
             The shape is every state of one model of el's scheduler, all {{ counts.states }}. Drag to turn it, or pick a point to
             step through it.
-          </p>
+            <button v-if="canMove" type="button" @click="isPaused = !isPaused">{{ isPaused ? 'Let it move' : 'Stop the motion' }}</button>
+          </div>
         </div>
       </section>
 

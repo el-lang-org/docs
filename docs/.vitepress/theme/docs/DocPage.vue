@@ -1,11 +1,12 @@
 <script setup lang="ts">
-import { onContentUpdated, withBase } from 'vitepress'
+import { onContentUpdated, useData, withBase } from 'vitepress'
 import { nextTick, ref, watch } from 'vue'
 import { useNavigation } from '../navigation'
 import OutlineLinks from './OutlineLinks.vue'
 import PathPanel from './PathPanel.vue'
 import { useOutline } from './outline'
 
+const { frontmatter } = useData()
 const { section, path, previous, next } = useNavigation()
 const { headings, active } = useOutline()
 
@@ -25,7 +26,7 @@ watch(active, () => reveal('[aria-current=true]'))
 </script>
 
 <template>
-  <div class="doc-page">
+  <div class="doc-page" :class="{ 'has-paths': frontmatter.hasPaths }">
     <nav ref="sidebar" class="sidebar" :aria-label="section?.title">
       <h2>{{ section?.title }}</h2>
       <template v-for="item in section?.links" :key="item.link">
@@ -61,7 +62,7 @@ watch(active, () => reveal('[aria-current=true]'))
 }
 
 /* A third column where examples have paths. The page's own HTML decides, so nothing moves as it loads. */
-.doc-page:has([data-paths]) {
+.doc-page.has-paths {
   grid-template-columns: 230px minmax(0, 1fr) minmax(360px, 30vw);
 }
 
@@ -139,14 +140,14 @@ watch(active, () => reveal('[aria-current=true]'))
 }
 
 @media (max-width: 1240px) {
-  .doc-page:has([data-paths]) {
+  .doc-page.has-paths {
     grid-template-columns: 210px minmax(0, 1fr);
   }
 }
 
 @media (max-width: 820px) {
   .doc-page,
-  .doc-page:has([data-paths]) {
+  .doc-page.has-paths {
     grid-template-columns: minmax(0, 1fr);
   }
 

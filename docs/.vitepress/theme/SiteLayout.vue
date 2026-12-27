@@ -1,10 +1,8 @@
 <script setup lang="ts">
 import { useData, withBase } from 'vitepress'
-import { defineAsyncComponent } from 'vue'
 import DocPage from './docs/DocPage.vue'
+import { homePage } from './home-page'
 import SiteHeader from './SiteHeader.vue'
-
-const HomePage = defineAsyncComponent(() => import('./home/HomePage.vue'))
 
 const { frontmatter, page } = useData()
 
@@ -20,6 +18,6 @@ function focusContent() {
     <h1>Page not found</h1>
     <p>This address leads nowhere. Try the search, or start from the <a :href="withBase('/')">home page</a>.</p>
   </main>
-  <HomePage v-else-if="frontmatter.layout === 'home'" />
+  <component :is="homePage()" v-else-if="frontmatter.layout === 'home'" />
   <DocPage v-else />
 </template>

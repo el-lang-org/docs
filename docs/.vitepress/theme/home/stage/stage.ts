@@ -1,7 +1,7 @@
 import type { FeatureKey } from '../features'
 import type { HomeData } from '../home.data.mjs'
 import type { States } from '../states'
-import { cameraMatrix, project, type Viewport } from './camera'
+import { cameraMatrix, isNarrow, project, type Viewport } from './camera'
 import { createPainter, type Mark, type Painter } from './painter'
 import { POINTS, randomFrom, Scene, type Color, type Label, type Point } from './scene'
 import { CheckScene, flowScene, genericScene, ProofScene, schedulerScene, sharingScene, shrinkScene, stackScene, taskScene } from './scenes'
@@ -75,6 +75,8 @@ export class Stage {
   private readonly reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)')
   private readonly listeners = new AbortController()
   private isVisible = true
+  private isPaused = false
+  private calm = 0
 
   constructor(
     private readonly canvas: HTMLCanvasElement,
@@ -108,6 +110,7 @@ export class Stage {
 
   destroy() {
     this.listeners.abort()
+    window.clearTimeout(this.calm)
     cancelAnimationFrame(this.frame)
     this.painter.destroy()
     this.labelLayer.replaceChildren()
@@ -126,6 +129,7 @@ export class Stage {
     this.to = to
     this.progress = from === to ? 0 : this.reducedMotion.matches ? Math.round(progress) : progress
     this.actorsInView = feature === 'actors'
+    this.hurry()
     this.request()
   }
 
@@ -148,9 +152,29 @@ export class Stage {
     this.request()
   }
 
-  /** Whether pictures move by themselves. */
-  get moves() {
+  /** Whether pictures can move by themselves. */
+  get canMove() {
     return this.painter.isFast && !this.reducedMotion.matches
+  }
+
+  get moves() {
+    return this.canMove && !this.isPaused
+  }
+
+  setPaused(isPaused: boolean) {
+    this.isPaused = isPaused
+    this.request()
+  }
+
+  /** While the page scrolls or the picture is dragged, a slow painter draws fewer points, and all of them once it stops. */
+  private hurry() {
+    if (this.painter.isFast) return
+    this.painter.isRough = true
+    window.clearTimeout(this.calm)
+    this.calm = window.setTimeout(() => {
+      this.painter.isRough = false
+      this.request()
+    }, 150)
   }
 
   /** Plays both checks at a tenth of their speed. */
@@ -198,9 +222,8 @@ export class Stage {
 
   private resize() {
     const { clientWidth: width, clientHeight: height } = this.canvas
-    const isNarrow = window.matchMedia('(max-width: 820px)').matches
-    this.viewport = { width, height, isNarrow }
-    this.ratio = Math.min(isNarrow ? 2 : 1.75, window.devicePixelRatio || 1)
+    this.viewport = { width, height, isNarrow: isNarrow() }
+    this.ratio = Math.min(this.viewport.isNarrow ? 2 : 1.75, window.devicePixelRatio || 1)
     this.request()
   }
 
@@ -330,6 +353,7 @@ export class Stage {
       drag.distance = Math.max(drag.distance, Math.hypot(dx, dy))
       this.yaw = drag.yaw + dx * 0.006
       this.pitch = clamp(-1.3, 1.3, drag.pitch + dy * 0.005)
+      this.hurry()
       this.request()
     }
     if (pointerType === 'touch') return

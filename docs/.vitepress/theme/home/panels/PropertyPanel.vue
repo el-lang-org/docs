@@ -5,9 +5,9 @@ import type { PanelProps } from './props'
 
 const props = defineProps<PanelProps>()
 const { shrink } = props.data
-const firstFailure = shrink.findIndex(({ passes }) => !passes)
 
-const selected = ref(firstFailure)
+/** Opens on the smallest input that fails, which `el test` reports. */
+const selected = ref(shrink.findLastIndex(({ passes }) => !passes))
 const run = computed(() => shrink[selected.value])
 
 watchEffect(() => {

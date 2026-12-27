@@ -13,6 +13,10 @@ export default defineConfig({
   head: [
     ['meta', { name: 'theme-color', content: '#020306' }],
   ],
+  // Text would move when the fonts arrive after it.
+  transformHead: ({ assets }) => assets
+    .filter((asset) => asset.endsWith('.woff2') && /host-grotesk|m-plus-1-code/.test(asset))
+    .map((href) => ['link', { rel: 'preload', href, as: 'font', type: 'font/woff2', crossorigin: '' }]),
   markdown: {
     languages: [elLanguage],
     theme: codeTheme,

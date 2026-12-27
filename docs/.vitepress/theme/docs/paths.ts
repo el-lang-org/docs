@@ -31,13 +31,18 @@ export function drawing({ name, nodes, edges }: StoredGraph) {
   const left = Math.min(...xs.map((x, i) => x - widths[i] / 2))
   const right = Math.max(...xs.map((x, i) => x + widths[i] / 2))
   const bottom = Math.max(...rows.keys()) * LAYER
+  /** The arrows out of a step, in words. */
+  const describe = (index: number) => {
+    const exits = edges.filter(([from]) => from === index).map(([, to, reason]) => `${nodes[to][1]}${reason && ` on ${reason}`}`)
+    return `${nodes[index][1]}, ${exits.length ? `goes to ${exits.join(', or ')}` : 'ends here'}`
+  }
 
   return {
     name,
     left: left - MARGIN,
     width: right - left + MARGIN * 2,
     height: bottom + NODE_HEIGHT + 16,
-    nodes: nodes.map(([kind, label, , layer], i) => ({ kind, label, x: xs[i], y: layer * LAYER, width: widths[i] })),
+    nodes: nodes.map(([kind, label, , layer], i) => ({ kind, label, x: xs[i], y: layer * LAYER, width: widths[i], description: describe(i) })),
     edges: edges.map(([from, to, reason]) => {
       const [x1, y1] = [xs[from], nodes[from][3] * LAYER + NODE_HEIGHT / 2]
       const [x2, y2] = [xs[to], nodes[to][3] * LAYER - NODE_HEIGHT / 2]

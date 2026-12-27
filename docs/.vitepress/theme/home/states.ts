@@ -7,6 +7,8 @@ const PLACE = [
   'putting its actor back', 'clearing the running slot',
 ]
 const NO_ACTOR = 15
+const RUNNING = PLACE.indexOf('running an actor')
+const IN_CALL = [PLACE.indexOf('in a blocking call'), PLACE.indexOf('leaving the call')]
 /** The model starts the fourth worker only in its larger version. */
 const WORKERS = 4
 
@@ -76,7 +78,10 @@ export class States {
     const rows: [string, string][] = []
     for (const processor of [0, 1]) {
       const [owner, status, actor] = [0, 1, 2].map((column) => this.columns[processor * 3 + column][state])
-      rows.push([`Processor ${processor}`, `${STATUS[status]}, worker ${owner}${actor === NO_ACTOR ? '' : `, actor ${actor}`}`])
+      // A processor keeps the number of its last actor, which by now may run elsewhere.
+      const place = this.columns[6 + owner][state]
+      const isIts = status === 0 ? place === RUNNING : status === 1 && IN_CALL.includes(place)
+      rows.push([`Processor ${processor}`, `${STATUS[status]}, worker ${owner}${isIts && actor !== NO_ACTOR ? `, actor ${actor}` : ''}`])
     }
     for (let worker = 0; worker < WORKERS; worker++) {
       const place = this.columns[6 + worker][state]
