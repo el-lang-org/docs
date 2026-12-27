@@ -8,7 +8,7 @@ constructed and subdivided through functions rather than range syntax.
 ### Slice.from_array
 
 ```el
-Slice.from_array[A](array: [A; N]) -> Slice[A]
+Slice.from_array[A](values: [A; N]) -> Slice[A]
 ```
 
 Creates a managed view over the array's elements. It is a compiler-provided
@@ -21,7 +21,7 @@ whole = Slice.from_array(array)
 ### Slice.subslice
 
 ```el
-Slice.subslice[A](slice: Slice[A], start: usize, length: usize) -> Slice[A]
+Slice.subslice[T](slice: Slice[T], start: usize, length: usize) -> Slice[T]
 ```
 
 Returns a bounds-checked view sharing the backing storage:
@@ -33,7 +33,7 @@ part = Slice.subslice(whole, 1, 2)
 ### Slice.copy
 
 ```el
-Slice.copy[A](slice: Slice[A]) -> Slice[A]
+Slice.copy[T](slice: Slice[T]) -> Slice[T]
 ```
 
 Creates a compact independent managed copy:

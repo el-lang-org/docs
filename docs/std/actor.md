@@ -42,10 +42,49 @@ end)
 Actor.send(worker, 7)
 ```
 
+### Actor.spawn_bounded
+
+```el
+Actor.spawn_bounded[M: Send](capacity: usize, body: (Mailbox.Mailbox[M]) -> unit) -> Actor.Pid[M]
+```
+
+Starts an actor as `spawn` does and bounds its mailbox at `capacity` ordinary
+messages for `try_send`, `try_send_named`, and `try_call`. A `capacity` of 0
+counts as 1. `send`, `send_named`, and `call` ignore the bound, and monitor and
+link notifications are never counted or refused, so the mailbox can still hold
+more messages than `capacity`.
+
+```el
+worker = Actor.spawn_bounded(1000, fn inbox: Mailbox.Mailbox[i64] ->
+	IO.println(Mailbox.receive(inbox))
+end)
+match Actor.try_send(worker, 7) do
+	:ok -> unit
+	{:error, :full} -> IO.report("worker is behind")
+	{:error, :noproc} -> IO.report("worker is gone")
+end
+```
+
+### Actor.spawn_link_bounded
+
+```el
+Actor.spawn_link_bounded[M: Send](capacity: usize, body: (Mailbox.Mailbox[M]) -> unit) -> Actor.Pid[M]
+```
+
+Starts an actor as `spawn_bounded` does and links it to the caller before it
+starts, as `spawn_link` does.
+
+```el
+worker = Actor.spawn_link_bounded(100, fn inbox: Mailbox.Mailbox[i64] ->
+	IO.println(Mailbox.receive(inbox))
+end)
+Actor.send(worker, 7)
+```
+
 ### Actor.start
 
 ```el
-Actor.start[M: Send, S: Send](state: S, handle: (M, S) -> {:continue, S} | :stop) -> Actor.Pid[M]
+Actor.start[S: Send, M: Send](state: S, handle: (M, S) -> {:continue, S} | :stop) -> Actor.Pid[M]
 ```
 
 Starts an actor that keeps `state` and calls `handle(message, state)` for each
@@ -63,12 +102,11 @@ Actor.send(counter, 5)
 ### Actor.start_link
 
 ```el
-Actor.start_link[M: Send, S: Send](state: S, handle: (M, S) -> {:continue, S} | :stop) -> Actor.Pid[M]
+Actor.start_link[S: Send, M: Send](state: S, handle: (M, S) -> {:continue, S} | :stop) -> Actor.Pid[M]
 ```
 
 Starts a stateful receive loop with `state` and `handle`, as `Actor.start`
-does, and links the new actor to its caller before it starts. The handler
-returns `{:continue, next_state}` to continue or `:stop` to finish.
+does, and links the new actor to its caller before it starts.
 
 ```el
 counter = Actor.start_link(0, fn message: i64, total: i64 ->
@@ -104,12 +142,37 @@ Actor.send[M: Send](pid: Actor.Pid[M], message: M) -> unit
 ```
 
 Sends `message` to `pid` and returns `unit` at once. The message is queued
-behind earlier ones from the same sender. If the actor has ended, the message
-is dropped and nothing is reported. `M` must be `Send`.
+behind earlier ones from the same sender, even past a capacity set with
+`spawn_bounded`. If the actor has ended, the message is dropped and nothing is
+reported. `M` must be `Send`.
 
 ```el
 worker = Actor.spawn(fn inbox: Mailbox.Mailbox[unit] -> Mailbox.receive(inbox) end)
 Actor.send(worker, unit)
+```
+
+### Actor.try_send
+
+```el
+Actor.try_send[M: Send](pid: Actor.Pid[M], message: M) -> :ok | {:error, :full} | {:error, :noproc}
+```
+
+Sends `message` to `pid` unless its mailbox is full, and never waits. Returns
+`:ok` when the message is queued, `{:error, :full}` when the actor was spawned
+with a capacity and already holds that many ordinary messages, and
+`{:error, :noproc}` when the actor has ended or is unknown. An actor spawned
+without a capacity is never full.
+
+```el
+worker = Actor.spawn_bounded(1, fn inbox: Mailbox.Mailbox[i64] ->
+	Mailbox.receive(inbox)
+	unit
+end)
+match Actor.try_send(worker, 7) do
+	:ok -> IO.println("queued")
+	{:error, :full} -> IO.println("full")
+	{:error, :noproc} -> IO.println("gone")
+end
 ```
 
 ### Actor.id
@@ -150,7 +213,12 @@ arrive in send order. Sending to a dead actor silently drops the message.
 Messages and initial state must satisfy the compiler-derived `Send` protocol.
 Resources such as file handles, sockets, and foreign memory belong to one
 actor. Open them inside the actor that uses them. A closure literal passed
-directly to `spawn` or `start` cannot capture an owned resource.
+directly to one of the functions that start an actor cannot capture an owned
+resource; the compiler reports `E2183`.
+
+A mailbox has no limit by default, so a producer that is faster than its
+consumer can fill memory. Start the consumer with `spawn_bounded` and send with
+`try_send` to notice that and drop, delay, or refuse work.
 
 ## Calls and replies
 
@@ -164,8 +232,9 @@ Sends `request(reply)` to `pid` and waits without a limit for the callee to
 call `Actor.reply` on that `Reply`. Returns `{:ok, value}` for the reply, or
 `{:error, reason}` when the callee ends before it replies, where `reason` is
 its `Exit` (`:noproc` when it was already gone). Messages that other actors
-send to the caller meanwhile stay queued, unread and in order. Call it from an
-actor, including `main`.
+send to the caller meanwhile stay queued, unread and in order. The request is
+queued even past a capacity set with `spawn_bounded`. Call it from an actor,
+including `main`.
 
 ```el
 worker = Actor.spawn(fn inbox: Mailbox.Mailbox[Actor.Reply[i64]] ->
@@ -196,6 +265,27 @@ match Actor.call_within(worker, fn reply: Actor.Reply[i64] -> reply end, 1000) d
 	{:ok, value} -> IO.println(value)
 	{:error, _} -> IO.report("worker ended without replying")
 	:timeout -> IO.report("no reply within one second")
+end
+```
+
+### Actor.try_call
+
+```el
+Actor.try_call[M: Send, R](pid: Actor.Pid[M], request: (Actor.Reply[R]) -> M) -> {:ok, R} | {:error, Actor.Exit | :full}
+```
+
+As `call`, but sends the request with `try_send`: when the callee's mailbox is
+full, returns `{:error, :full}` at once. Otherwise it waits without a limit, as
+`call` does.
+
+```el
+worker = Actor.spawn_bounded(10, fn inbox: Mailbox.Mailbox[Actor.Reply[i64]] ->
+	Actor.reply(Mailbox.receive(inbox), 42)
+end)
+match Actor.try_call(worker, fn reply: Actor.Reply[i64] -> reply end) do
+	{:ok, value} -> IO.println(value)
+	{:error, :full} -> IO.report("worker is behind")
+	{:error, _} -> IO.report("worker ended without replying")
 end
 ```
 
@@ -293,7 +383,8 @@ Asks the actor behind `pid` to end. It ends with `:killed` at its next
 safepoint (a function entry or loop pass) outside a critical section, or at
 once if it is blocked in a mailbox wait, a socket or file read, or a TLS wait.
 Its `defer` work does not run; the runtime closes the resources it owns and
-its monitors fire. Returns `unit` at once without waiting. Killing an actor
+its monitors fire. An actor that waits in `Task.all` or `Task.race` ends after
+the tasks of that call. Returns `unit` at once without waiting. Killing an actor
 that has ended, or `main`, does nothing; killing yourself ends you.
 
 ```el
@@ -313,8 +404,8 @@ overflow uses `{:panic, "stack overflow"}`. The source span is reported on
 standard error. These failures end that actor. Failures in `main`, allocation
 exhaustion, and failures during runtime critical or blocking sections end the process.
 
-`Actor.Exit` is a union without `Show`. Match its members before formatting
-details, such as the category inside `{:panic, category}`.
+`Actor.Exit` has a text form, so `IO.println(reason)` prints, for example,
+`{:panic, "index_out_of_bounds"}`.
 
 `kill` requests `:killed` without waiting. The actor stops at a safepoint outside
 a critical section, or wakes from an interruptible wait. Skipped `defer`
@@ -354,8 +445,9 @@ Makes the calling actor receive exit signals from linked actors as messages,
 so a failure of a linked actor no longer ends it. `inbox` receives
 `on_exit(id, reason)`, where `id` is the `Id` of the actor that ended (compare
 with `Actor.id(pid)`) and `reason` is its `Exit`. A kill (`Actor.kill`) cannot
-be trapped. Calling it again replaces `on_exit`. Call it only from the actor
-that owns `inbox`.
+be trapped, and a signal other than `:normal` that arrived before this call
+still ends the actor. Calling it again replaces `on_exit`. Call it only from the
+actor that owns `inbox`.
 
 ```el
 watcher = Actor.spawn(fn inbox: Mailbox.Mailbox[{Actor.Id, Actor.Exit}] ->
@@ -440,13 +532,29 @@ Actor.send_named[M: Send](name: Actor.Name[M], message: M) -> :ok | {:error, :no
 
 Sends `message` to the actor that holds `name`. Returns `:ok` when the name
 was bound (the message is queued, or dropped if that actor ends first) and
-`{:error, :noproc}` when nobody holds it. `M` must be `Send`.
+`{:error, :noproc}` when nobody holds it. Like `send`, it ignores a mailbox
+capacity. `M` must be `Send`.
 
 ```el
 name: Actor.Name[unit] = Actor.name()
 worker = Actor.spawn(fn inbox: Mailbox.Mailbox[unit] -> Mailbox.receive(inbox) end)
 Actor.register(name, worker)
 result = Actor.send_named(name, unit) # :ok while registered
+```
+
+### Actor.try_send_named
+
+```el
+Actor.try_send_named[M: Send](name: Actor.Name[M], message: M) -> :ok | {:error, :full} | {:error, :noproc}
+```
+
+As `send_named`, but sends with `try_send`. Returns `{:error, :full}` when the
+holder's mailbox is full, and `{:error, :noproc}` when nobody holds `name` or its
+holder has ended.
+
+```el
+name: Actor.Name[unit] = Actor.name()
+result = Actor.try_send_named(name, unit) # {:error, :noproc}
 ```
 
 ### Actor.unregister
@@ -506,10 +614,11 @@ dead. See [Isolate a native library](/std/ffi#isolate-a-native-library).
 
 ## Scheduling and process lifetime
 
-Darwin arm64 and aarch64 Linux builds use green threads on a work-stealing
-scheduler. `EL_WORKERS=<n>` selects the worker count, which defaults to one per
-core. `EL_SCHEDULER=threads` selects one OS thread per actor. Other targets and
-sanitizer builds use OS threads.
+Darwin arm64, Linux arm64, and Linux x86_64 builds use green threads on a
+work-stealing scheduler. `EL_WORKERS=<n>` selects the worker count, which
+defaults to one per core. `EL_SCHEDULER=threads` selects one OS thread per
+actor, which other targets always use. [Runtime.metrics](/std/runtime) shows how
+busy the workers are.
 
 Each green actor reserves 8 MiB of virtual address space for its stack, with
 256 KiB of headroom for runtime calls. Pages become resident as the stack grows.
@@ -517,11 +626,12 @@ About 7.7 MiB is available for EL frames; deeper recursion ends that actor with
 `{:panic, "stack overflow"}`. A single frame larger than the headroom can still
 hit the guard page and end the process.
 
-On Darwin, socket, connection, TLS, and isolated FFI waits park green actors on
-a kqueue poller. Linux green threads currently use a poller stub, so socket
-waits use the blocking path. DNS resolution and non-isolated foreign calls can
-block a worker. See [Linux build prerequisites](/contributing/building#linux-build-prerequisites)
-for the pending Linux work and host actor-count limit.
+An actor that waits for a socket, a connection, TLS, a child process, or an
+isolated foreign call parks, and its worker runs other actors. The runtime waits
+with kqueue on Darwin and epoll on Linux. Name resolution, file operations, and
+other foreign calls can block a worker. On Linux, the host's limit on memory
+mappings also limits the number of actors; see [Linux build
+prerequisites](/contributing/building#linux-build-prerequisites).
 
 When `main` returns, the process ends and remaining actors stop without cleanup.
 Wait for required work before returning from `main`.

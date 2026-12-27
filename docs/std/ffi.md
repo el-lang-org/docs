@@ -21,8 +21,7 @@ Linker names cannot contain whitespace, control characters, or path separators,
 or start with `-` or `@`.
 
 On Linux, `[native].frameworks` receives a manifest diagnostic. Use
-`libraries` for native link names. Isolated libraries currently require macOS;
-the Linux helper remains pending.
+`libraries` for native link names. Isolated libraries work on both systems.
 
 The root package must list every direct or transitive dependency declaring
 `@extern` in its own `[native].allow`. Entries are package IDs. A dependency's
@@ -71,6 +70,10 @@ cannot be foreign results. Other aggregate types are unsupported.
 returns only `T`; EL captures errno in the second field. The pair is not a C
 aggregate return value.
 
+Two declarations of the same C symbol must have compatible C signatures;
+otherwise the package's declaration gets `E2177`. That includes symbols that the
+standard library declares and `memcmp`, which compiled code calls itself.
+
 Foreign callees must not enter EL, allocate managed data, or retain borrowed
 managed pointers, including by returning them. Callbacks, variadic functions,
 C header import, foreign-thread entry, dynamic loading, and EL exports are not
@@ -86,7 +89,9 @@ Ffi.alloc(size: usize) -> Ffi.Memory
 
 Allocates `size` zero-initialized native bytes owned by the calling actor.
 The allocation has a fixed size and must be released with `Ffi.free`.
-Allocation exhaustion is unrecoverable.
+Allocation exhaustion is unrecoverable. The garbage collector never releases it; a
+function that allocates and never frees gets the warning
+[`W0005`](/getting-started/cli#resources-that-are-never-closed).
 
 ```el
 memory = Ffi.alloc(16)

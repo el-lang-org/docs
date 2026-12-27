@@ -81,6 +81,31 @@ both values rendered through `Show` and separated by `==`.
 result = Assert.not_equal("open", "closed") # :ok
 ```
 
+### Assert.allocations_at_most
+
+```el
+Assert.allocations_at_most[T](limit: u64, work: () -> T) -> Assert.Result
+```
+
+Runs `work` once and passes when the calling actor made at most `limit`
+allocations in the garbage-collected heap while it ran. Otherwise returns
+`{:error, "allocations: <made>, limit: <limit>"}`. The result of `work` is dropped.
+A limit of 0 checks that `work` allocates nothing.
+
+```el
+fn test_byte_size_allocates_nothing() -> Assert.Result do
+	line = "GET /index.html"
+	Assert.allocations_at_most(0, fn -> String.byte_size(line) end)
+end
+```
+
+Build the input before the call, since `work` pays for what it builds itself. A
+release build never allocates more than a development build, so take the limit
+from the development build and use it for both. Updating a map with two or more
+entries allocates a few more or fewer objects from run to run, so leave room in
+that limit. [Runtime.allocations](/std/runtime#runtime-allocations) says what
+counts as an allocation.
+
 ## Tests
 
 The [test command](/getting-started/cli#el-test) discovers public `test_*`
@@ -100,3 +125,5 @@ end
 ```
 
 `el test --timeout 10 test_arithmetic` runs this test in its own process.
+
+To check a rule on many generated inputs, use [Property](/std/property).

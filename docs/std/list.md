@@ -12,7 +12,7 @@ words: [string] = ["one", "two", "three"]
 ### List.reverse
 
 ```el
-List.reverse[A](values: [A]) -> [A]
+List.reverse[T](list: [T]) -> [T]
 ```
 
 Returns the elements in reverse order. It is O(n) and allocates a fresh logical
@@ -25,12 +25,12 @@ reversed = List.reverse([1, 2, 3])   # [3, 2, 1]
 ### List.update_at
 
 ```el
-List.update_at[A](values: [A], index: usize, function: (A) -> A) -> [A]
+List.update_at[T](list: [T], index: usize, function: (T) -> T) -> [T]
 ```
 
-Returns a copy of `values` with the item at zero-based `index` replaced by
+Returns a copy of `list` with the item at zero-based `index` replaced by
 `function(item)`. It calls `function` once, and only when `index` is in range.
-It returns `values` unchanged when `index` is out of range. It is O(n).
+It returns `list` unchanged when `index` is out of range. It is O(n).
 
 ```el
 List.update_at([1, 2, 3], 1, fn n -> n * 10 end)   # [1, 20, 3]
@@ -39,10 +39,10 @@ List.update_at([1, 2, 3], 1, fn n -> n * 10 end)   # [1, 20, 3]
 ### List.delete_at
 
 ```el
-List.delete_at[A](values: [A], index: usize) -> [A]
+List.delete_at[T](list: [T], index: usize) -> [T]
 ```
 
-Returns a copy of `values` without the item at zero-based `index`, or `values`
+Returns a copy of `list` without the item at zero-based `index`, or `list`
 unchanged when `index` is out of range. It is O(n).
 
 ```el

@@ -116,6 +116,8 @@ struct Node do
 end
 ```
 
+A recursive struct like this one can derive `Eq`, `Ord`, `Show`, and `Hash`.
+
 A direct field, tuple, fixed array, structural union, or user-defined value
 struct does not break a recursive layout cycle:
 
@@ -137,11 +139,13 @@ no manual `impl` is needed. Each protocol is implemented field by field:
 - `Ord` — a total order backing `<`, `<=`, `>`, and `>=`: fields compare
   lexicographically in declaration order, with a proper prefix sorting first.
 - `Show` — a readable conversion to `string`, used by `IO.print`, `IO.println`,
-  and `IO.report`. The output is human-readable diagnostics, not a stable
-  serialization format.
+  and `IO.report`. The text has the form `%User{id: 1, name: "Ada"}`. It is for
+  people, not a stable serialization format.
 - `Hash` — feeds every field, in declaration order, into the seeded hasher used
   by maps. It is consistent with derived `Eq`: values equal under `==` produce
   equivalent hash data.
+- `Record` — conversion to and from rows and JSON. See [Record](/std/record) for
+  the field types it supports.
 
 ```el
 @derive [Eq, Show, Hash]
@@ -156,7 +160,7 @@ other = %User{id: 2, name: "Grace"}
 
 first == second     # true
 first != other      # true
-IO.println(other)   # prints through derived Show
+IO.println(other)   # prints %User{id: 2, name: "Grace"}
 ```
 
 Ordering is decided by the earliest differing field:

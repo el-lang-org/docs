@@ -33,7 +33,7 @@ size = Buffer.byte_size(buffer)
 ### Buffer.append_byte
 
 ```el
-Buffer.append_byte(buffer: Buffer, value: u8) -> Buffer
+Buffer.append_byte(buffer: Buffer, byte: u8) -> Buffer
 ```
 
 Returns a new buffer with one byte appended:
@@ -45,7 +45,7 @@ buffer := Buffer.append_byte(buffer, 0x20)
 ### Buffer.append_bytes
 
 ```el
-Buffer.append_bytes(buffer: Buffer, value: bytes) -> Buffer
+Buffer.append_bytes(buffer: Buffer, data: bytes) -> Buffer
 ```
 
 Returns a new buffer with the raw bytes appended:
@@ -57,7 +57,7 @@ buffer := Buffer.append_bytes(buffer, data)
 ### Buffer.append_string
 
 ```el
-Buffer.append_string(buffer: Buffer, value: string) -> Buffer
+Buffer.append_string(buffer: Buffer, text: string) -> Buffer
 ```
 
 Returns a new buffer with the string's UTF-8 bytes appended:

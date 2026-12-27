@@ -101,11 +101,13 @@ function collectPublicApi(source) {
     }
   }
   for (const match of intrinsics.matchAll(/names\.push\("([A-Z]\w*\.\w+)"/g)) names.add(match[1])
-  const modules = intrinsics.match(/for module in \[([\s\S]*?)\]/)?.[1]
-  const operations = intrinsics.match(/for function in \[([\s\S]*?)\]/)?.[1]
-  if (!modules || !operations) throw new Error('Missing compiler wrapping-function inventory')
-  for (const module of [...modules.matchAll(/"(\w+)"/g)].map((match) => match[1])) {
-    for (const operation of [...operations.matchAll(/"(\w+)"/g)].map((match) => match[1])) names.add(`${module}.${operation}`)
+  const [modules, operations] = ['INTEGER_MODULES', 'WRAPPING_FUNCTIONS'].map((constant) => {
+    const block = intrinsics.match(new RegExp(`const ${constant}[^=]*= &?\\[([\\s\\S]*?)\\];`))?.[1]
+    if (!block) throw new Error(`Missing compiler wrapping-function inventory ${constant}`)
+    return [...block.matchAll(/"(\w+)"/g)].map((match) => match[1])
+  })
+  for (const module of modules) {
+    for (const operation of operations) names.add(`${module}.${operation}`)
   }
   const helpers = readFileSync(resolve(source, 'crates/el-types/src/checker/helpers.rs'), 'utf8')
   for (const helper of ['integer_type_from_name', 'float_type_from_name']) {

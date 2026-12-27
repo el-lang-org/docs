@@ -1,7 +1,8 @@
 # OS
 
-`OS` reports the platform the runtime was built for. The supported native
-target remains Darwin arm64; the other result names do not imply target support.
+`OS` reports the platform the runtime was built for. A result name does not mean
+that EL supports that platform; see [supported
+targets](/getting-started/#platform-and-status).
 
 ## Functions
 

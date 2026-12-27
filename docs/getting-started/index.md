@@ -4,20 +4,35 @@ EL is a small, statically typed, garbage-collected systems programming
 language. It uses Elixir-inspired syntax and compiles ahead of time to native
 executables through LLVM. The bootstrap compiler is written in Rust.
 
-The v1 implementation and conformance milestones are complete. The current
-compiler also supports closures, collection libraries, networking, actors,
-tasks, supervision, XML, terminal UIs, and package FFI with optional process
-isolation. The claimed native target is Darwin arm64 (`aarch64-apple-darwin`).
-Linux aarch64 builds and green actors are available, but its support claim
-awaits the remaining platform work and release gate.
+Beyond the core language, EL has actors, tasks, and supervision, concurrent HTTP
+serving, JSON conversion for structs, subprocesses, property tests, XML, terminal
+UIs, and package FFI with optional process isolation.
 The [language specifications](https://github.com/el-lang-org/el/tree/main/docs)
 define the behavior described on this site.
 
+## Platform and status
+
+EL has no published release yet, so you build the compiler from source. The
+language can still change in ways that break existing programs.
+
+| Host | Status |
+| --- | --- |
+| Darwin arm64 (`aarch64-apple-darwin`) | The qualified native target. |
+| Linux x86_64 (`x86_64-unknown-linux-gnu`), glibc 2.35 or newer | Builds and runs, and passes the Linux release checks on a development host. |
+| Linux arm64 (`aarch64-unknown-linux-gnu`), glibc 2.35 or newer | Builds and runs. The release checks are still to be done. |
+
+musl, Alpine, Windows, and cross-compilation are not supported.
+
 ## Install the compiler
 
-Darwin native builds require Rust 1.100.0, LLVM 23.1.3 with shared libraries,
-and Xcode Command Line Tools. Boehm GC 8.2.12 and Unicode 17.0.0 data are vendored in the
+Native builds require Rust 1.100.0, an LLVM 23.1 release with shared libraries, and
+a C compiler. Boehm GC 8.2.12 and Unicode 17.0.0 data are vendored in the
 compiler repository.
+
+- **macOS:** install the Xcode Command Line Tools and run `brew install llvm@23`.
+- **Linux:** see the [Linux build
+  prerequisites](/contributing/building#linux-build-prerequisites), which include
+  the OpenSSL 3 headers.
 
 ```sh
 git clone https://github.com/el-lang-org/el.git
@@ -30,8 +45,9 @@ elc --version
 
 On Darwin, the Makefile defaults `LLVM_SYS_231_PREFIX` to
 `/opt/homebrew/opt/llvm`. On Linux, it finds `llvm-config` on `PATH`.
-To use another installation, pass `LLVM_SYS_231_PREFIX="/path/to/llvm"`.
-`bin/llvm-config --version` under that prefix must report `23.1.3`.
+Homebrew's `llvm@23` is also at `/opt/homebrew/opt/llvm@23`. To use another
+installation, pass `LLVM_SYS_231_PREFIX="/path/to/llvm"`. The build stops when
+`bin/llvm-config --version` under that prefix does not report 23.1.x.
 
 `make build` compiles the release binaries with the native backend and managed
 runtime. `make install INSTALL_DIR="/path/to/bin"` installs existing binaries.
@@ -120,13 +136,14 @@ With namespace `Hello`, `src/main.ell` defines `Hello.Main`. Modules cannot span
 files or nest declarations. Omitting `[target]` makes a package library-only;
 its modules remain importable by dependencies.
 
-EL compiles for the compiler host. Cross-compilation remains deferred.
-See [Linux build prerequisites](/contributing/building#linux-build-prerequisites)
-for the current Linux scope and limitations.
+EL compiles for the compiler host.
 
 ## Tools and examples
 
-The [CLI reference](/getting-started/cli) covers `el test`, `el fmt`, and `el lsp`.
+The [CLI reference](/getting-started/cli) covers `el test`, `el fmt`, and
+`el lsp`. `el doc` prints the reference of the standard library in the terminal,
+and `el check --json` reports errors in a form that scripts and coding agents can
+read.
 The [modules and functions guide](/getting-started/modules-and-functions) covers
 closures, explicit generics, and pipelines.
 
@@ -135,8 +152,8 @@ Runnable projects in the compiler repository include
 [local TCP and HTTP clients and servers](https://github.com/el-lang-org/el/tree/main/examples/net_http),
 and [native FFI](https://github.com/el-lang-org/el/tree/main/examples/native_ffi).
 
-
 The [actors and tasks guide](/getting-started/concurrency) shows typed messages,
-request replies, and task results. The [Xml reference](/std/xml) describes XML
-parsing and formatting. The [terminal UI guide](/getting-started/terminal-uis)
+request replies, and task results. [Http](/std/http) covers clients and servers,
+[Record](/std/record) converts structs to and from JSON, and
+[Property](/std/property) checks a rule on generated inputs. The [terminal UI guide](/getting-started/terminal-uis)
 builds an app that also accepts JSON commands over a pipe.

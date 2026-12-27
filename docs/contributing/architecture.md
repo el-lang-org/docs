@@ -15,7 +15,7 @@ the stage pipeline and crate layout.
     v
 PEG parse tree -> AST -> name resolution + type checking -> Typed AST
     -> generic Core IR -> monomorphization -> concrete Core IR
-    -> LLVM IR -> LLVM optimization -> object file
+    -> LLVM IR -> LLVM optimization -> object files
     -> system linker -> native executable
 ```
 
@@ -64,8 +64,8 @@ section 15 for the current roadmap state.
 Modules in `stdlib/` are embedded EL source checked with each compilation.
 Ordinary in-repository packages live in `packages/` and use path dependencies.
 `packages/tui` is such a package; `Term` and `ANSI` are prelude modules.
-Collections, formatting, HTTP policy, file I/O, plain-socket policy, and string
-transformations are implemented in EL. Private runtime interfaces contain
+Collections, formatting, HTTP policy, file I/O, plain-socket policy, string
+transformations, record conversion, and property tests are implemented in EL. Private runtime interfaces contain
 allocation, platform, foreign-memory, Unicode, and TLS details.
 
 Foreign calls have explicit declarations and verified boundary types. Generic
@@ -119,8 +119,9 @@ A failed expression has no EL type. Checker recovery still visits independent
 siblings without inventing `unit` results or repeating errors for a failed binding.
 Invalid programs never reach lowering.
 
-After successful checking, a Typed AST pass reports unused bindings, unused
-private functions, and unreachable statements. Errors suppress warnings.
+After successful checking, a Typed AST pass reports unused bindings, private
+functions, and module aliases, unreachable statements, and resources that are
+never closed. Errors suppress warnings.
 Unknown-name diagnostics can include spelling suggestions.
 
 The CLI and language server share source diagnostics, including `E2038` for a
@@ -134,11 +135,11 @@ See [Neovim setup](/getting-started/neovim) for the editor behavior.
 
 ## Actor runtime
 
-Darwin arm64 and aarch64 Linux builds use green threads with a work-stealing
-scheduler. Darwin socket, connection, and TLS waits park actors on a kqueue
-poller. Linux currently uses a poller stub and blocking socket waits. Other
+Darwin arm64, Linux arm64, and Linux x86_64 builds use green threads with a
+work-stealing scheduler. Socket, connection, TLS, subprocess, and isolated FFI
+waits park actors on a poller, kqueue on Darwin and epoll on Linux. Other
 blocking native calls run on a worker stack; the scheduler can transfer work
-to a spare thread. Other targets and sanitizer builds use one OS thread per actor.
+to a spare thread. Other targets use one OS thread per actor.
 
 Green stacks reserve 8 MiB with 256 KiB of headroom. Context switches update
 the collector's stack bottom without taking its lock. A sharded table holds

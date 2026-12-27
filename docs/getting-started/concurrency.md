@@ -33,8 +33,35 @@ alive until the result arrives. Returning from `main` ends every remaining
 actor without cleanup.
 
 `Task.await_within(task, millis)` adds a `:timeout` case. A timeout leaves the
-task running, so you can await it again. [Task.map](/std/task) runs bounded
-parallel work and returns results in input order.
+task running, so you can await it again. [Task.map](/std/task#task-map) runs
+bounded parallel work and returns results in input order.
+
+## Run several tasks at once
+
+`Task.all` runs a list of functions at the same time and returns their results in
+order. `Task.race` returns the result of the one that finishes first:
+
+```el
+fn load(name: string) -> string do
+	"page #{name}"
+end
+
+match Task.all([fn -> load("a") end, fn -> load("b") end]) do
+	{:ok, pages} -> IO.println(pages)
+	{:error, reason} -> IO.report("a load failed: #{reason}")
+end
+# Prints ["page a", "page b"].
+
+match Task.race([fn -> load("north") end, fn -> load("south") end]) do
+	{:ok, page} -> IO.println(page)
+	{:error, reason} -> IO.report("no page: #{reason}")
+end
+```
+
+When one task of `Task.all` fails, the others are stopped, and you get that
+failure. Both functions return only after every task they started has ended, so no
+work is left running. See [groups of tasks](/std/task#groups-of-tasks) for the
+details.
 
 ## Call a stateful actor
 
@@ -72,6 +99,24 @@ Its result either replaces the state or stops the actor.
 mailbox messages. `call_within` adds a timeout and discards late replies.
 For a custom receive loop, use `Actor.spawn` and
 [Mailbox.receive](/std/mailbox).
+
+## Keep a slow actor from filling memory
+
+A mailbox has no limit by default. Give one a capacity with `Actor.spawn_bounded`,
+and send with `Actor.try_send`, which tells you when the actor is behind:
+
+```el
+worker = Actor.spawn_bounded(1000, fn inbox: Mailbox.Mailbox[i64] ->
+	IO.println(Mailbox.receive(inbox))
+end)
+match Actor.try_send(worker, 7) do
+	:ok -> unit
+	{:error, :full} -> IO.report("worker is behind; job 7 dropped")
+	{:error, :noproc} -> IO.report("worker is gone")
+end
+```
+
+`Actor.send` ignores the capacity. `Actor.try_call` is the call that respects it.
 
 ## Handle actor failures
 
@@ -111,3 +156,9 @@ end
 This task returns text or an operation failure. Its outer error case describes
 the task actor's exit. See [Actor scheduling](/std/actor#scheduling-and-process-lifetime)
 for worker settings and blocking-call behavior.
+
+## See what a program is doing
+
+[Runtime.metrics](/std/runtime) returns counters for actors, mailboxes, garbage
+collections, and scheduler workers. [Http](/std/http#concurrent-server) shows the
+servers that are built on actors.

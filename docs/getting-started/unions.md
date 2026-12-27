@@ -26,7 +26,7 @@ equal. Concrete invariant applications with different arguments are therefore
 valid:
 
 ```el
-@type NumberList = List[i64] | List[f64]
+@type NumberList = [i64] | [f64]
 @type TaggedValue = {:ok, i64} | {:ok, string}
 ```
 

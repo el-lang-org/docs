@@ -4,7 +4,8 @@ Garbage collection manages **memory**, not files, sockets, or other scarce
 resources. Register deterministic cleanup with `defer`.
 
 For the complete function listings, see the [`IO`](/std/io), [`File`](/std/file),
-and [`Process`](/std/process) references.
+and [`Process`](/std/process) references. [`Subprocess`](/std/subprocess) starts
+other programs.
 
 ## File example
 
@@ -24,6 +25,9 @@ match File.open_read(path) do
 		IO.report(message)
 end
 ```
+
+A function that opens a file and never closes it gets the warning
+[`W0005`](/getting-started/cli#resources-that-are-never-closed).
 
 ## Console output and recoverable streams
 
@@ -76,8 +80,8 @@ The message contains details for a person, such as an operation, path, OS
 description, or UTF-8 byte offset. Branch on the reason, because message wording
 can change. `:eof` and `:timeout` keep their own result cases.
 
-Actor and Task failures keep `{:error, Actor.Exit}`. `Ffi.cstring` and
-`JSON.decode` also retain their documented two-element errors. See [Unions and
+Actor and Task failures use `{:error, Actor.Exit}`, and `Ffi.cstring` and
+`JSON.decode` have two-element errors too. See [Unions and
 type aliases](/getting-started/unions#reason-atoms-in-tuple-slots) for reason
 patterns and widening.
 
@@ -122,12 +126,20 @@ error when the failing operation has a source origin:
 
 ```text
 EL runtime failure: index_out_of_bounds at src/main.ell:5:9
+EL build: hello 0.1.0 commit 3f2a9c1d7e4b (el 0.1.0 8416acccdb19)
 ```
 
-The location names the source file and its one-based line and column. Single-file
+The location names the source file and its one-based line and column. The second
+line names the package, its version and source commit, and the compiler that built
+it, so a report from another machine tells you which code failed. Output that the
+program wrote before the failure is flushed first. Single-file
 `elc` builds also report locations in embedded prelude files. A failure without
 a source operation, such as stack overflow, prints the category alone. The
 runtime does not print a backtrace or run pending `defer` actions.
+
+The commit comes from the Git checkout that holds the package, with `-dirty` when
+its tracked files were changed. Outside a checkout the line has no commit; set one
+with `EL_SOURCE_COMMIT=3f2a9c1d7e4b el build --release`.
 
 ## Whole-file text processing
 
