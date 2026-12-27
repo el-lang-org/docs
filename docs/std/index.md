@@ -8,6 +8,9 @@ Reference signatures display type parameters and bounds, such as
 `Math.abs[T: Number](x: T) -> T`. Calls infer their type arguments:
 `Math.abs(-3)`. Signature notation is not expression syntax.
 
+`el doc` prints the same signatures in your terminal, for example
+`el doc Math.abs`.
+
 ## Collections
 
 - [Array](/std/array), [List](/std/list), [Slice](/std/slice), and [Map](/std/map)
@@ -19,7 +22,8 @@ Reference signatures display type parameters and bounds, such as
 - [String](/std/string), [Rune](/std/rune), and [Buffer](/std/buffer)
 - [Bytes](/std/bytes) and [Bits](/std/bits)
 - [Format](/std/format) for padding and float precision
-- [JSON](/std/json) for parsed JSON documents
+- [JSON](/std/json) for reading, building, and writing JSON
+- [Record](/std/record) for converting structs to and from rows and JSON
 - [Xml](/std/xml) for XML trees, parsing, and formatting
 
 ## I/O and networking
@@ -27,14 +31,15 @@ Reference signatures display type parameters and bounds, such as
 - [IO](/std/io) and [File](/std/file)
 - [ANSI](/std/ansi) for terminal escape sequences and [Term](/std/term) for raw mode and terminal size
 - [Net](/std/net) for TCP listeners and TCP or TLS client streams
-- [Http](/std/http) for HTTP/1.1 clients, messages, and sequential servers
+- [Http](/std/http) for HTTP/1.1 clients, messages, and concurrent servers
+- [Subprocess](/std/subprocess) for starting other programs
 - [Native FFI](/std/ffi) for explicitly opted-in C calls and foreign memory
 
 ## Concurrency
 
 - [Actor](/std/actor) for typed messages, calls, monitors, links, and names
 - [Mailbox](/std/mailbox) for FIFO receive and timed receive
-- [Task](/std/task) for asynchronous results and bounded parallel work
+- [Task](/std/task) for asynchronous results, groups of tasks, and bounded parallel work
 - [Supervisor](/std/supervisor) for one-for-one child restarts
 
 ## Numbers and system services
@@ -43,7 +48,13 @@ Reference signatures display type parameters and bounds, such as
 - [Math](/std/math) and [numeric conversions](/std/numeric)
 - [Time](/std/time) and [Random](/std/random)
 - [Process](/std/process), [OS](/std/os), and [Path](/std/path)
-- [Log](/std/log) and [Assert](/std/assert)
+- [Log](/std/log) for leveled messages on standard error
+- [Runtime](/std/runtime) for counters of the running program
+
+## Tests
+
+- [Assert](/std/assert) for assertions
+- [Property](/std/property) for rules checked on generated inputs
 
 Core protocols define static operations. See [Protocols](/getting-started/protocols)
 and [Operators](/getting-started/operators) for arithmetic and Unicode infix dispatch.

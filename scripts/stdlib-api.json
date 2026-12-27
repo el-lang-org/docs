@@ -16,10 +16,15 @@
     "Actor.send",
     "Actor.send_named",
     "Actor.spawn",
+    "Actor.spawn_bounded",
     "Actor.spawn_link",
+    "Actor.spawn_link_bounded",
     "Actor.start",
     "Actor.start_link",
     "Actor.trap_exits",
+    "Actor.try_call",
+    "Actor.try_send",
+    "Actor.try_send_named",
     "Actor.unregister",
     "Actor.whereis"
   ],
@@ -94,6 +99,7 @@
     "Array.length"
   ],
   "assert": [
+    "Assert.allocations_at_most",
     "Assert.equal",
     "Assert.fail",
     "Assert.not_equal",
@@ -132,6 +138,7 @@
     "Enum.filter",
     "Enum.find",
     "Enum.frequencies",
+    "Enum.join",
     "Enum.map",
     "Enum.reduce",
     "Enum.reduce_while",
@@ -205,9 +212,13 @@
     "Http.read_request",
     "Http.read_response",
     "Http.request",
+    "Http.request_stop",
     "Http.response",
     "Http.serve",
-    "Http.serve_one"
+    "Http.serve_concurrent",
+    "Http.serve_concurrent_with",
+    "Http.serve_one",
+    "Http.server_options"
   ],
   "integer": [
     "Integer.parse"
@@ -231,9 +242,19 @@
     "IO.write"
   ],
   "json": [
+    "JSON.array",
+    "JSON.bool",
     "JSON.decode",
     "JSON.encode",
-    "JSON.format"
+    "JSON.float",
+    "JSON.format",
+    "JSON.int",
+    "JSON.null",
+    "JSON.number_text",
+    "JSON.object",
+    "JSON.string",
+    "JSON.uint",
+    "JSON.view"
   ],
   "list": [
     "List.delete_at",
@@ -413,6 +434,17 @@
     "Process.arguments",
     "Process.get_env"
   ],
+  "property": [
+    "Property.bool",
+    "Property.check",
+    "Property.check_with",
+    "Property.integer",
+    "Property.list",
+    "Property.natural",
+    "Property.pick",
+    "Property.rune",
+    "Property.string"
+  ],
   "queue": [
     "Queue.empty",
     "Queue.from_list",
@@ -434,8 +466,61 @@
   "reader": [
     "Reader.read"
   ],
+  "record": [
+    "Record.dump_bool",
+    "Record.dump_bytes",
+    "Record.dump_f32",
+    "Record.dump_f64",
+    "Record.dump_i16",
+    "Record.dump_i32",
+    "Record.dump_i64",
+    "Record.dump_i8",
+    "Record.dump_isize",
+    "Record.dump_json",
+    "Record.dump_list",
+    "Record.dump_map",
+    "Record.dump_option",
+    "Record.dump_record",
+    "Record.dump_string",
+    "Record.dump_u16",
+    "Record.dump_u32",
+    "Record.dump_u64",
+    "Record.dump_u8",
+    "Record.dump_usize",
+    "Record.elem",
+    "Record.from_json",
+    "Record.load_atom",
+    "Record.load_bool",
+    "Record.load_bytes",
+    "Record.load_f32",
+    "Record.load_f64",
+    "Record.load_i16",
+    "Record.load_i32",
+    "Record.load_i64",
+    "Record.load_i8",
+    "Record.load_isize",
+    "Record.load_json",
+    "Record.load_list",
+    "Record.load_map",
+    "Record.load_option",
+    "Record.load_record",
+    "Record.load_string",
+    "Record.load_u16",
+    "Record.load_u32",
+    "Record.load_u64",
+    "Record.load_u8",
+    "Record.load_usize",
+    "Record.lookup",
+    "Record.optional_field",
+    "Record.required_field",
+    "Record.to_json"
+  ],
   "rune": [
     "Rune.to_string"
+  ],
+  "runtime": [
+    "Runtime.allocations",
+    "Runtime.metrics"
   ],
   "set": [
     "Set.contains",
@@ -460,21 +545,53 @@
     "Slice.subslice"
   ],
   "string": [
+    "String.at",
     "String.byte_size",
     "String.bytes",
+    "String.capitalize",
     "String.codepoint_view",
     "String.codepoints",
     "String.contains",
     "String.downcase",
     "String.empty",
+    "String.ends_with",
+    "String.first",
     "String.from_bytes",
     "String.grapheme_view",
     "String.graphemes",
+    "String.last",
     "String.length",
+    "String.pad_leading",
+    "String.pad_trailing",
+    "String.repeat",
     "String.replace",
+    "String.replace_prefix",
+    "String.replace_suffix",
+    "String.reverse",
+    "String.slice",
     "String.split",
+    "String.starts_with",
     "String.to_float",
-    "String.to_integer"
+    "String.to_integer",
+    "String.trim",
+    "String.trim_leading",
+    "String.trim_trailing",
+    "String.upcase"
+  ],
+  "subprocess": [
+    "Subprocess.binread_line",
+    "Subprocess.close",
+    "Subprocess.options",
+    "Subprocess.os_pid",
+    "Subprocess.read_line",
+    "Subprocess.run",
+    "Subprocess.signal",
+    "Subprocess.spawn",
+    "Subprocess.stderr",
+    "Subprocess.stdin",
+    "Subprocess.stdout",
+    "Subprocess.wait",
+    "Subprocess.wait_within"
   ],
   "supervisor": [
     "Supervisor.child",
@@ -483,10 +600,12 @@
     "Supervisor.stop"
   ],
   "task": [
+    "Task.all",
     "Task.async",
     "Task.await",
     "Task.await_within",
-    "Task.map"
+    "Task.map",
+    "Task.race"
   ],
   "term": [
     "Term.enable_raw",
@@ -496,14 +615,17 @@
   ],
   "time": [
     "Time.add_seconds",
+    "Time.clock_now",
     "Time.days_from_civil",
     "Time.days_in_month",
+    "Time.fixed_clock",
     "Time.format",
     "Time.from_unix_nanos",
     "Time.from_unix_seconds",
     "Time.is_leap_year",
     "Time.monotonic_nanos",
     "Time.now",
+    "Time.system_clock",
     "Time.to_unix_seconds",
     "Time.unix_nanos",
     "Time.weekday"

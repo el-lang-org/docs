@@ -5,6 +5,29 @@
 `second`, and `nanosecond`. Months run from 1 through 12. The calendar is
 proleptic Gregorian, without leap seconds or time zones.
 
+`Time.Clock` is a clock as a value. Code that takes a `Clock` runs on the host's
+clock in production and on a fixed one in a test:
+
+```el
+struct Clock do
+	unix_nanos: () -> i64
+	monotonic_nanos: () -> i64
+end
+```
+
+```el
+fn is_expired(clock: Time.Clock, expires_at: i64) -> bool do
+	(clock.unix_nanos)() >= expires_at
+end
+
+fn test_expires_on_time() -> Assert.Result do
+	Assert.that(is_expired(Time.fixed_clock(1000), 1000), "expired at its time")?
+	Assert.that(!is_expired(Time.fixed_clock(999), 1000), "valid before it")
+end
+
+IO.println(is_expired(Time.system_clock(), 1000)) # true
+```
+
 ## Functions
 
 ### Time.unix_nanos
@@ -164,6 +187,49 @@ not shown.
 
 ```el
 value = Time.format(Time.from_unix_seconds(0)) # "1970-01-01T00:00:00Z"
+```
+
+### Time.system_clock
+
+```el
+Time.system_clock() -> Time.Clock
+```
+
+Returns the clock of the host: its fields are `Time.unix_nanos` and
+`Time.monotonic_nanos`.
+
+```el
+clock = Time.system_clock()
+IO.println(Time.format(Time.clock_now(clock)))
+```
+
+### Time.fixed_clock
+
+```el
+Time.fixed_clock(unix_nanos: i64) -> Time.Clock
+```
+
+Returns a clock that never moves: both of its fields always return `unix_nanos`,
+nanoseconds since the Unix epoch. For a later time, make another clock. The
+wall-clock and the monotonic difference between the two are equal.
+
+```el
+start = Time.fixed_clock(0)
+second_later = Time.fixed_clock(1000000000)
+elapsed = (second_later.monotonic_nanos)() - (start.monotonic_nanos)() # 1000000000
+```
+
+### Time.clock_now
+
+```el
+Time.clock_now(clock: Time.Clock) -> Time.DateTime
+```
+
+Returns the current UTC time of `clock` as a `DateTime`, as `now` does for the
+host's clock. Reads `clock.unix_nanos` once.
+
+```el
+value = Time.format(Time.clock_now(Time.fixed_clock(0))) # "1970-01-01T00:00:00Z"
 ```
 
 `unix_nanos` measures nanoseconds since 1970-01-01T00:00:00Z.

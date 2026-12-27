@@ -7,7 +7,7 @@
 ### Bytes.byte_size
 
 ```el
-Bytes.byte_size(values: bytes) -> usize
+Bytes.byte_size(data: bytes) -> usize
 ```
 
 Returns the number of bytes. It is O(1):
@@ -19,7 +19,7 @@ count = Bytes.byte_size(data)
 ### Bytes.slice
 
 ```el
-Bytes.slice(values: bytes, start: usize, length: usize) -> bytes
+Bytes.slice(data: bytes, start: usize, length: usize) -> bytes
 ```
 
 Returns a view of the sequence starting at `start` with `length` bytes. It is
@@ -35,7 +35,7 @@ sliced = Bytes.slice(data, 1, 4)
 Bytes.from_list(values: [u8]) -> bytes
 ```
 
-Builds `bytes` from a list of bytes:
+Builds `bytes` from a list of bytes in O(n):
 
 ```el
 copied = Bytes.from_list(Bytes.to_list(data))
@@ -44,7 +44,7 @@ copied = Bytes.from_list(Bytes.to_list(data))
 ### Bytes.to_list
 
 ```el
-Bytes.to_list(values: bytes) -> [u8]
+Bytes.to_list(data: bytes) -> [u8]
 ```
 
 Returns the bytes as a list. It is O(n) and allocates a fresh list:

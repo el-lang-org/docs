@@ -25,7 +25,7 @@ Map.new[K: Eq + Hash, V]() -> Map[K, V]
 Creates an empty map. The key and value types come from the expected type:
 
 ```el
-empty: Map[string, i64] = Map.new()   # {}
+empty: Map[string, i64] = Map.new()   # %{}
 ```
 
 ### Map.fetch
@@ -54,7 +54,8 @@ Returns a new map with `key` bound to `value`. Replacing the value of an
 existing equal key preserves that key's position:
 
 ```el
-scores = Map.put(scores, "Ada", 43)   # "Ada" keeps its position
+scores = %{"Ada" => 42, "Grace" => 50}
+updated = Map.put(scores, "Ada", 43)   # %{"Ada" => 43, "Grace" => 50}
 ```
 
 ### Map.remove
@@ -67,8 +68,9 @@ Returns a new map without `key`. Removing a key deletes its position; inserting
 it again appends it at the end:
 
 ```el
-scores = Map.remove(scores, "Ada")
-scores = Map.put(scores, "Ada", 44)   # "Ada" is now last
+scores = %{"Ada" => 42, "Grace" => 50}
+without_ada = Map.remove(scores, "Ada")        # %{"Grace" => 50}
+readded = Map.put(without_ada, "Ada", 44)      # %{"Grace" => 50, "Ada" => 44}
 ```
 
 ### Map.size
@@ -93,7 +95,7 @@ without moving the key:
 
 ```el
 scores = %{"Ada" => 1, "Grace" => 2, "Ada" => 3}
-# {"Ada" => 3, "Grace" => 2}
+# %{"Ada" => 3, "Grace" => 2}
 ```
 
 Map equality compares key/value membership and ignores insertion order, while

@@ -29,7 +29,8 @@ errors for malformed text. Numeric conversion forms do not parse strings.
 - Float-to-integer conversion truncates toward zero and rejects NaN, infinity,
   and out-of-range results.
 - Integer-to-float conversion permits explicit precision loss.
-- `rune`-to-`u32` is lossless; integer-to-`rune` conversion rejects values that
+- A `rune` converts to `u32` without loss, and to no other type: write
+  `u8(u32(letter))` for a byte. Integer-to-`rune` conversion rejects values that
   are not Unicode scalar values.
 - A statically known invalid conversion is a compile-time error; otherwise it is
   a runtime failure.
@@ -592,7 +593,7 @@ value = I64.wrapping_shr(input, 1) # -1
 
 ## Isize wrapping functions
 
-These examples use the supported 64-bit Darwin arm64 target.
+These examples assume a 64-bit target, which every supported host is.
 
 ### Isize.wrapping_add
 
@@ -1039,7 +1040,7 @@ value = U64.wrapping_shr(input, 1) # 4
 
 ## Usize wrapping functions
 
-These examples use the supported 64-bit Darwin arm64 target.
+These examples assume a 64-bit target, which every supported host is.
 
 ### Usize.wrapping_add
 

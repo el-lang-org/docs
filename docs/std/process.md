@@ -1,6 +1,7 @@
 # Process
 
-Process arguments and environment access.
+Process arguments and environment access. To start other programs, use
+[Subprocess](/std/subprocess).
 
 ## Functions
 
@@ -16,9 +17,8 @@ zero-based index in the returned argument list:
 
 ```el
 match Process.arguments() do
-  {:ok, arguments} -> Enum.each(arguments, IO.println)
-  {:error, {:invalid_text, index}} ->
-    IO.report("invalid text at " ++ Show.show(index))
+	{:ok, arguments} -> Enum.each(arguments, fn argument -> IO.println(argument) end)
+	{:error, {:invalid_text, index}} -> IO.report("invalid text at #{index}")
 end
 ```
 
@@ -26,7 +26,7 @@ end
 
 ```el
 Process.get_env(name: string) ->
-  {:ok, string} | :not_found | {:error, :invalid_name | :invalid_text}
+	{:ok, string} | :not_found | {:error, :invalid_name | :invalid_text}
 ```
 
 Returns the launch-time value of one environment variable. Returns `:not_found`
@@ -35,10 +35,10 @@ when the name was absent; a name containing U+0000 or `=` returns
 
 ```el
 match Process.get_env("HOME") do
-  {:ok, value} -> IO.println(value)
-  :not_found -> IO.println("unset")
-  {:error, :invalid_name} -> IO.println("invalid name")
-  {:error, :invalid_text} -> IO.println("value is not UTF-8")
+	{:ok, value} -> IO.println(value)
+	:not_found -> IO.println("unset")
+	{:error, :invalid_name} -> IO.println("invalid name")
+	{:error, :invalid_text} -> IO.println("value is not UTF-8")
 end
 ```
 

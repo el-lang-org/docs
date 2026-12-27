@@ -70,4 +70,7 @@ from one sender retain send order. Monitor events and trapped exits arrive as
 ordinary messages through their registered callbacks. Using an owned mailbox
 from a different actor fails with `not_owner`.
 
+A mailbox has no limit by default. [Actor.spawn_bounded](/std/actor#actor-spawn-bounded)
+gives one a capacity that `Actor.try_send` respects.
+
 See [Actors and tasks](/getting-started/concurrency) for a complete example.

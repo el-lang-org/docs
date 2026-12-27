@@ -55,6 +55,19 @@ Type applications also use square brackets, such as `Box[i64]` and
 variables are never introduced implicitly. Call sites infer type arguments
 from values and the expected result; `maximum[i64](1, 2)` is unsupported.
 
+Inside the function, a type parameter stands for a type that the caller chose. A
+value of another type does not fit it, even one that some callers would pass:
+
+```el
+# Rejected: 0 is an i64, and T can be any type.
+fn first_or_zero[T](values: [T]) -> T do
+	match values do
+		[value | _] -> value
+		[] -> 0
+	end
+end
+```
+
 ## Function values and closures
 
 Named functions and anonymous functions share the same function types:
@@ -129,8 +142,17 @@ total = Enum.reduce([1, 2, 3], 0, &(&1 + &2))
 ```
 
 Placeholders start at `&1` and must be contiguous. Partial application syntax
-and bound receiver methods remain deferred. Protocol operations such as
-`Show.show` need an ordinary wrapper or closure when passed as callbacks.
+and bound receiver methods are not supported.
+
+A protocol method is a function value too, when the expected type tells the
+compiler which implementation to use:
+
+```el
+labels = Enum.map([1, 2, 3], Show.show) # ["1", "2", "3"]
+```
+
+Library functions with a protocol bound, such as `IO.println`, need a closure:
+`Enum.each(names, fn name -> IO.println(name) end)`.
 
 ## Newlines and pipelines
 
@@ -195,8 +217,9 @@ Bare names resolve through lexical scope, the current module, and the fixed
 prelude. A local binding shadows a bare function name. Qualified public names
 remain available. Every package in a resolved graph has a distinct root namespace.
 
-Prelude roots such as `JSON`, `Xml`, `Math`, `Net`, `Http`, `Actor`, and `Task` are reserved against
-package declarations and dependency root namespaces. The prelude provides
+The names of the [standard library modules](/std/), such as `JSON`, `Record`, and
+`Task`, are reserved against package declarations and dependency root namespaces,
+except for the protocols `Reader`, `Writer`, and `Show`. The prelude provides
 qualified functions, with no bare function imports.
 
 Structs, aliases, protocols, implementations, and ordinary struct fields are

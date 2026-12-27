@@ -25,9 +25,10 @@ existing equal key preserves that key's position; removing a key deletes its
 position, and inserting it again appends it at the end:
 
 ```el
-scores = Map.put(scores, "Ada", 43)   # "Ada" keeps its position
-scores = Map.remove(scores, "Ada")
-scores = Map.put(scores, "Ada", 44)   # "Ada" is now last
+scores = %{"Ada" => 42, "Grace" => 50}
+updated = Map.put(scores, "Ada", 43)         # %{"Ada" => 43, "Grace" => 50}
+without_ada = Map.remove(updated, "Ada")     # %{"Grace" => 50}
+readded = Map.put(without_ada, "Ada", 44)    # %{"Grace" => 50, "Ada" => 44}
 ```
 
 Map equality compares key/value membership and ignores insertion order, while

@@ -9,11 +9,11 @@ user-defined `Reader` or `Writer`.
 ### IO.print
 
 ```el
-IO.print[A: Show](value: A) -> unit
+IO.print[T: Show](value: T) -> unit
 ```
 
 Writes the `Show` text of `value` to standard output without a newline.
-Returns `unit`. An output failure is unrecoverable.
+Returns `unit`. An output failure is unrecoverable; use `IO.write` to handle it.
 
 ```el
 IO.print("progress: ")
@@ -22,11 +22,11 @@ IO.print("progress: ")
 ### IO.println
 
 ```el
-IO.println[A: Show](value: A) -> unit
+IO.println[T: Show](value: T) -> unit
 ```
 
 Writes the `Show` text of `value` to standard output with one newline.
-Returns `unit`. An output failure is unrecoverable.
+Returns `unit`. An output failure is unrecoverable; use `IO.write` to handle it.
 
 ```el
 IO.println("hello") # hello followed by a newline
@@ -35,11 +35,11 @@ IO.println("hello") # hello followed by a newline
 ### IO.report
 
 ```el
-IO.report[A: Show](value: A) -> unit
+IO.report[T: Show](value: T) -> unit
 ```
 
 Writes the `Show` text of `value` to standard error with one newline.
-Returns `unit`. An output failure is unrecoverable.
+Returns `unit`. An output failure is unrecoverable; use `IO.write` to handle it.
 
 ```el
 IO.report("cannot open input.txt")
@@ -70,10 +70,11 @@ IO.inspect(["ready", "waiting"]) # ["ready", "waiting"]
 ```
 
 Top-level strings print without added quotes. Strings nested in tuples,
-collections, and derived struct output are quoted and escaped. Collections
-print recursively as `{a, b}`, `[a, b]`, `#[a, b]`, `Slice[a, b]`, and
-`%{key => value}`. Maps keep insertion order. These are diagnostic forms with
-no stable serialization contract.
+collections, and derived struct output are quoted and escaped. A derived
+struct prints as `%Name{field: value}`. Collections print recursively as
+`{a, b}`, `[a, b]`, `#[a, b]`, `Slice[a, b]`, and `%{key => value}`. Maps keep
+insertion order. These are diagnostic forms with no stable serialization
+contract.
 
 ## Standard streams
 

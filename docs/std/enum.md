@@ -1,7 +1,7 @@
 # Enum
 
 Generic collection traversal lives in `Enum`. Call sites do not write protocol
-constraints; every `Enum` function works over any `I: Iterable`. Each
+constraints; every `Enum` function except `join` works over any `I: Iterable`. Each
 signature below uses `I: Iterable`; additional bounds are stated where needed.
 `A` and `B` denote accumulator and mapped-result types.
 
@@ -13,7 +13,8 @@ signature below uses `I: Iterable`; additional bounds are stated where needed.
 Enum.count[I: Iterable](values: I) -> usize
 ```
 
-Returns the number of items. `count` traverses the iterable and is O(n).
+Returns the number of items. The size of an array, a slice, `bytes`, and a map is
+read directly; for any other iterable `count` visits every item.
 
 ```el
 count = Enum.count([10, 20, 30])   # 3
@@ -28,11 +29,28 @@ Enum.frequencies[I: Iterable](values: I) -> Map[Iterable.Item[I], usize]
 
 Traverses once in iterable order and returns a map with one entry per distinct
 item, counting duplicate occurrences as `usize` values. The item type must
-satisfy `Eq` and `Hash`:
+satisfy `Eq` and `Hash`. A generic function that calls it takes `[A]` with the
+bounds `A: Eq + Hash`:
 
 ```el
 counts: Map[string, usize] = Enum.frequencies(["a", "b", "a"])
 # %{"a" => 2, "b" => 1}
+```
+
+### Enum.join
+
+```el
+Enum.join[A: Show](values: [A], separator: string) -> string
+```
+
+Converts each element to text with `Show` and joins the results in order, with
+`separator` between neighbours. A string element's text is the string itself.
+Returns `""` for `[]`. It takes a list only; convert another iterable with
+`Enum.to_list` first.
+
+```el
+Enum.join(["a", "b", "c"], ", ")   # "a, b, c"
+Enum.join([1, 2, 3], "")           # "123"
 ```
 
 ### Enum.at
@@ -43,7 +61,7 @@ Enum.at[I: Iterable](values: I, index: usize) -> Option[Iterable.Item[I]]
 
 Finds the item at a zero-based `usize` position. Returns `{:some, item}` when
 that position exists, `:none` otherwise, and stops after finding the requested
-item.
+item. An array, a slice, and `bytes` are read without a traversal.
 
 ```el
 second: Option[i64] = Enum.at([10, 20, 30], 1)   # {:some, 20}

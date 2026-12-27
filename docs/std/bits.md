@@ -8,7 +8,7 @@ useful for non-byte-aligned work.
 ### Bits.bit_size
 
 ```el
-Bits.bit_size(value: bits) -> usize
+Bits.bit_size(data: bits) -> usize
 ```
 
 Returns the length of the bit sequence in bits:
@@ -20,7 +20,7 @@ size = Bits.bit_size(all)   # 12
 ### Bits.slice
 
 ```el
-Bits.slice(value: bits, start: usize, length: usize) -> bits
+Bits.slice(data: bits, start: usize, length: usize) -> bits
 ```
 
 Returns a view of the bit sequence starting at `start` and spanning `length`
@@ -35,7 +35,7 @@ header: bits = Bits.slice(all, 0, 12)
 ### Bits.to_bytes
 
 ```el
-Bits.to_bytes(value: bits) -> Option[bytes]
+Bits.to_bytes(data: bits) -> Option[bytes]
 ```
 
 Returns the byte-aligned representation. Returns `:none` when the bit length is

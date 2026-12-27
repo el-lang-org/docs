@@ -1,7 +1,31 @@
 # Http
 
-`Http` implements bounded HTTP/1.1 messages, a client, and a sequential server
-in EL over [Net](/std/net). Bodies are bytes; metadata is UTF-8 text.
+`Http` implements bounded HTTP/1.1 messages, a client, and servers in EL over
+[Net](/std/net). Bodies are bytes; metadata is UTF-8 text.
+
+This server answers many clients at once and stops gracefully on SIGTERM:
+
+```el
+module Main
+
+fn route(request: Http.Request) -> Http.Response do
+	match request.request_path do
+		"/hello" -> Http.response(200, "hello\n")
+		_ -> Http.response(404, "not found\n")
+	end
+end
+
+fn main() -> unit do
+	match Net.listen("127.0.0.1", 8080) do
+		{:ok, listener} ->
+			match Http.serve_concurrent_with(listener, Http.server_options(), route) do
+				{:ok, _} -> IO.println("stopped")
+				{:error, _, message} -> IO.report(message)
+			end
+		{:error, _, message} -> IO.report(message)
+	end
+end
+```
 
 ## Message types
 
@@ -108,7 +132,7 @@ Each call opens and closes one connection with 30-second connection, read, and
 write timeouts. HTTPS verifies system trust and the host name. The client sets
 Host, Content-Length, and `Connection: close`, validates metadata before
 replacement, and skips informational responses except 101. Redirects, pooling,
-decompression, cookies, and proxies are deferred.
+decompression, cookies, and proxies are not supported.
 
 ```el
 match Http.get("http://127.0.0.1:8080/hello") do
@@ -122,7 +146,145 @@ match Http.get("http://127.0.0.1:8080/hello") do
 end
 ```
 
-## Server
+## Concurrent server
+
+`serve_concurrent_with` gives each accepted connection its own actor and each
+request a fresh actor for the handler. One slow or failing handler does not
+affect other connections.
+
+```el
+struct ServerOptions do
+	max_connections: usize
+	drain_millis: i64
+	deadline: (Http.Request) -> i64
+	stop_on_sigterm: bool
+end
+```
+
+| Field | Meaning | Default |
+| --- | --- | --- |
+| `max_connections` | Connections served at once. 0 counts as 1. | 1024 |
+| `drain_millis` | How long a graceful stop lets requests in flight run before it stops hard. 0 or less stops hard at once. | 30000 |
+| `deadline` | How long the handler may take for a request, in milliseconds. 0 or less sets no limit. | 30000 for every request |
+| `stop_on_sigterm` | Whether SIGTERM starts a graceful stop instead of ending the program. | `true` |
+
+The `deadline` function runs before the handler. If it fails, the connection closes
+without a response. Once one server has turned on `stop_on_sigterm`, SIGTERM stops
+every concurrent server in the program, for the rest of its run. `serve_concurrent`
+always turns it on.
+
+What a client sees:
+
+- **Keep-alive:** a connection serves requests until the client or the handler's
+  response sends `Connection: close`, the client closes, or 30 seconds pass with
+  no data. An HTTP/1.0 request gets one response.
+- **Handler failure:** a 500. The failure is reported on standard error, and the
+  connection stays usable.
+- **Handler past its deadline:** a 503 with `Connection: close`. The handler's
+  actor is killed.
+- **Too many connections:** a 503 with `Connection: close`. Beyond twice the
+  limit, the connection is closed unanswered.
+- **Malformed request:** 400, 431, or 413, and then the connection closes.
+
+### Http.server_options
+
+```el
+Http.server_options() -> Http.ServerOptions
+```
+
+Returns the default options. Change fields with a struct update. `deadline` is a
+function of the request, so a slow route can have more time than the others.
+
+```el
+fn time_limit(request: Http.Request) -> i64 do
+	if request.request_path == "/report" do 120000 else 5000 end
+end
+
+options = %{Http.server_options() | drain_millis: 5000, deadline: time_limit}
+```
+
+### Http.serve_concurrent_with
+
+```el
+Http.serve_concurrent_with(listener: Net.Listener, options: Http.ServerOptions, handler: (Http.Request) -> Http.Response) -> {:ok, unit} | {:error, :closed | :other, string}
+```
+
+Serves connections on `listener` until a graceful stop. The stop begins when the
+program receives SIGTERM (with `stop_on_sigterm`) or any actor calls
+`Http.request_stop()`; the server notices within about 100 ms. Then it:
+
+1. closes `listener`, so new connections are refused;
+2. closes connections that wait for a request or have not sent one completely;
+3. lets handlers that are running finish and answers their requests with
+   `Connection: close`;
+4. kills the connections and handlers that remain after `drain_millis`.
+
+Returns `{:ok, unit}` once every connection has ended, or 1000 ms after the hard
+stop. Returns `{:error, reason, message}` only when accepting fails: `:closed`
+when the listener was closed, or `:other`. The listener then stays open, and
+connections already open keep running.
+
+Call it from the actor that opened `listener`. A closure literal passed as
+`handler`, or as the `deadline` of options written in the call, may capture only
+`Send` values. A second SIGTERM ends the program at once.
+
+```el
+match Net.listen("127.0.0.1", 0) do
+	{:ok, listener} ->
+		stopper = Task.async(fn -> Http.request_stop() end)
+		options = %{Http.server_options() | max_connections: 64}
+		match Http.serve_concurrent_with(listener, options, fn _ -> Http.response(200, "ok\n") end) do
+			{:ok, _} -> IO.println("stopped")
+			{:error, _, message} -> IO.report(message)
+		end
+		_stopped = Task.await(stopper)
+	{:error, _, message} -> IO.report(message)
+end
+# Prints stopped.
+```
+
+### Http.serve_concurrent
+
+```el
+Http.serve_concurrent(listener: Net.Listener, max_connections: usize, handler: (Http.Request) -> Http.Response) -> {:error, :closed | :other, string}
+```
+
+Serves connections as `serve_concurrent_with` does, with the default options and
+the given connection limit. After a graceful stop it closes `listener` and
+returns `{:error, :closed, "server stopped"}`.
+
+```el
+match Net.listen("127.0.0.1", 8080) do
+	{:ok, listener} ->
+		match Http.serve_concurrent(listener, 1024, fn _ -> Http.response(200, "ok\n") end) do
+			{:error, _, message} -> IO.report(message)
+		end
+	{:error, _, message} -> IO.report(message)
+end
+```
+
+### Http.request_stop
+
+```el
+Http.request_stop() -> unit
+```
+
+Asks every concurrent server in the program to stop gracefully, as SIGTERM does.
+Returns at once. The request lasts for the rest of the program, so a server
+started later stops at once. Any actor may call it, such as a supervisor or a
+test. The sequential servers ignore it.
+
+```el
+Http.request_stop()
+```
+
+[Runtime.metrics](/std/runtime) counts requests, server errors, failed handlers,
+missed deadlines, and refused connections.
+
+## Sequential server
+
+`serve` and `serve_one` handle one connection at a time in the calling actor.
+They suit tests and small tools.
 
 ### Http.serve
 
@@ -200,10 +362,10 @@ response = Http.response(200, "hello\n")
 IO.println(response.status) # 200
 ```
 
-The caller owns and closes the listener. Http closes each accepted stream after
-one request and response. Acceptance waits indefinitely; accepted streams have
-30-second read and write timeouts. Processing is sequential. A valid request
-invokes the handler exactly once, and handlers may capture values in closures.
+The caller owns and closes the listener. These two functions close each accepted
+stream after one request and response. Acceptance waits indefinitely; accepted
+streams have 30-second read and write timeouts. A valid request invokes the
+handler exactly once.
 
 `serve_one` returns the connection result. `serve` continues after connection
 errors and returns only when acceptance fails. Malformed requests receive 400,
@@ -212,8 +374,8 @@ becomes 500 before writing. A successful error response counts as success.
 
 `response` encodes a string as UTF-8 with
 `Content-Type: text/plain; charset=utf-8`. HEAD responses retain the encoded
-Content-Length and omit the body. Server TLS, concurrency, keep-alive, and
-streaming bodies remain deferred.
+Content-Length and omit the body. Server TLS and streaming bodies are not
+supported.
 
 The [local HTTP example](https://github.com/el-lang-org/el/tree/main/examples/net_http#http-hello-and-post-echo)
 runs GET and POST clients and a server without an external service.
@@ -294,10 +456,11 @@ end
 Http.read_request(stream: Net.Stream) -> {:ok, Http.Request} | {:error, Http.ReadErrorReason, string}
 ```
 
-Reads one HTTP/1.1 request from `stream`: request line, headers, and body
-(Content-Length or chunked). Returns `{:ok, Request}` or `{:error, reason,
-message}` with a `Http.ReadErrorReason`: `:malformed` for syntax problems,
-`:header_too_large` or `:body_too_large` past the built-in limits (8192-byte
+Reads one HTTP/1.1 or HTTP/1.0 request from `stream`: request line, headers, and
+body (Content-Length, or chunked in HTTP/1.1 only). The result does not say which
+version the client sent. Returns `{:ok, Request}` or `{:error, reason,
+message}` with a `Http.ReadErrorReason`: `:malformed` for syntax problems or
+another version, `:header_too_large` or `:body_too_large` past the built-in limits (8192-byte
 lines, 100 headers, 16 MiB body), `:timed_out` after the stream timeout,
 `:closed` for a closed stream, `:connection_reset` when the peer reset the
 connection, or `:other` for another read failure. Does not close `stream`.

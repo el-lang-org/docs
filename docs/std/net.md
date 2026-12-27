@@ -1,12 +1,11 @@
 # Net
 
-`Net` provides TCP listeners and TCP or verified TLS client streams on the
-supported Darwin arm64 target. `Net.Stream` implements `Reader` and `Writer`
+`Net` provides TCP listeners and TCP or verified TLS client streams.
+`Net.Stream` implements `Reader` and `Writer`
 with associated `ErrorReason` types. `Net.Listener` implements neither I/O protocol.
 
-Plain TCP is also available in aarch64 Linux builds. TLS remains Darwin-only
-until the Linux OpenSSL implementation lands. Linux green actors currently
-use blocking socket waits. See [Linux build prerequisites](/contributing/building#linux-build-prerequisites).
+TLS uses the system's Network and Security frameworks on Darwin and OpenSSL 3 on
+Linux.
 
 ## Connections and listeners
 
@@ -217,8 +216,10 @@ as connected streams.
 
 `connect_tls` checks the certificate chain against system trust and verifies
 the host name. Verification cannot be disabled. The connection timeout includes
-the handshake. A TLS timeout cancels and closes the stream. Server TLS, client
-identities, and custom trust roots remain deferred.
+the handshake. A TLS timeout cancels and closes the stream. Server TLS and client
+identities are not supported, and there is no function to set trust roots. On
+Linux, OpenSSL reads them from `SSL_CERT_FILE` and `SSL_CERT_DIR` when those are
+set.
 
 ## Stream I/O and cleanup
 
@@ -280,8 +281,8 @@ and `"closed"`.
 
 Sockets belong to the actor that opened or accepted them and do not implement
 `Send`. Open a connection inside the actor that uses it. The runtime closes an
-actor's sockets when the actor ends. On Darwin arm64, socket, connection, and
-TLS waits park green actors so other actors can run on the worker.
+actor's sockets when the actor ends. An actor that waits for a socket, a
+connection, or TLS parks, so other actors can run on its worker.
 
 The [local TCP example](https://github.com/el-lang-org/el/tree/main/examples/net_http#tcp-echo)
 includes listener setup, client connection, timeouts, byte I/O, and cleanup.

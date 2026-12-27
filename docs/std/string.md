@@ -49,13 +49,42 @@ String.empty("a")    # false
 String.downcase(text: string) -> string
 ```
 
-Returns the text with each Unicode scalar value mapped by the pinned Unicode
-lowercase mapping. It is independent of the host locale and performs no case
-folding or normalization:
+Returns the text in lowercase, with the Unicode 17.0.0 mappings. The result can
+be longer than the input. The mapping ignores locale and context, so a final
+Greek sigma becomes `σ`, not `ς`:
 
 ```el
 String.downcase("CAFÉ")     # "café"
 String.downcase("Hello")    # "hello"
+```
+
+### String.upcase
+
+```el
+String.upcase(text: string) -> string
+```
+
+Returns the text in uppercase, with the Unicode 17.0.0 mappings. The result can
+be longer than the input. Characters with no mapping are copied unchanged, and
+the mapping ignores locale:
+
+```el
+String.upcase("café")      # "CAFÉ"
+String.upcase("Straße")    # "STRASSE"
+```
+
+### String.capitalize
+
+```el
+String.capitalize(text: string) -> string
+```
+
+Returns the text with its first codepoint in titlecase and the rest in lowercase.
+Titlecase is uppercase except for a few digraphs and ligatures:
+
+```el
+String.capitalize("hELLO wORLD")   # "Hello world"
+String.capitalize("")              # ""
 ```
 
 ### String.contains
@@ -71,6 +100,33 @@ pattern is contained in every string:
 String.contains("café", "fé")   # true
 String.contains("abc", "")      # true
 String.contains("abc", "z")     # false
+```
+
+### String.starts_with
+
+```el
+String.starts_with(text: string, prefix: string) -> bool
+```
+
+Returns `true` when the text begins with `prefix`, compared byte for byte. Every
+string starts with the empty prefix:
+
+```el
+String.starts_with("hello", "he")   # true
+String.starts_with("Hello", "he")   # false
+```
+
+### String.ends_with
+
+```el
+String.ends_with(text: string, suffix: string) -> bool
+```
+
+Returns `true` when the text ends with `suffix`, compared byte for byte. Every
+string ends with the empty suffix:
+
+```el
+String.ends_with("main.ell", ".ell")   # true
 ```
 
 ### String.split
@@ -109,6 +165,181 @@ String.replace("abc", "", "-")      # "abc"
 
 Use `String.graphemes` when the desired unit is a Unicode extended grapheme
 cluster rather than a literal separator match.
+
+### String.replace_prefix
+
+```el
+String.replace_prefix(text: string, prefix: string, replacement: string) -> string
+```
+
+Replaces a leading `prefix`, or returns the text unchanged when it does not start
+with it. An empty `prefix` always matches, so `replacement` is prepended:
+
+```el
+String.replace_prefix("v1.0", "v", "")   # "1.0"
+String.replace_prefix("1.0", "v", "")    # "1.0"
+```
+
+### String.replace_suffix
+
+```el
+String.replace_suffix(text: string, suffix: string, replacement: string) -> string
+```
+
+Replaces a trailing `suffix`, or returns the text unchanged when it does not end
+with it. An empty `suffix` always matches, so `replacement` is appended:
+
+```el
+String.replace_suffix("main.ell", ".ell", ".o")   # "main.o"
+```
+
+### String.trim
+
+```el
+String.trim(text: string) -> string
+```
+
+Removes leading and trailing Unicode whitespace: spaces, tabs, line breaks,
+no-break spaces, and the like:
+
+```el
+String.trim("  hi\n")   # "hi"
+```
+
+### String.trim_leading
+
+```el
+String.trim_leading(text: string) -> string
+```
+
+Removes leading Unicode whitespace, as `String.trim` defines it:
+
+```el
+String.trim_leading("  hi ")   # "hi "
+```
+
+### String.trim_trailing
+
+```el
+String.trim_trailing(text: string) -> string
+```
+
+Removes trailing Unicode whitespace, as `String.trim` defines it:
+
+```el
+String.trim_trailing("  hi \n")   # "  hi"
+```
+
+### String.pad_leading
+
+```el
+String.pad_leading(text: string, count: usize, padding: string) -> string
+```
+
+Pads the text on the left until it is `count` grapheme clusters long. `padding`
+repeats from its start and is cut to fit. Returns the text itself when it is
+already long enough or `padding` is empty:
+
+```el
+String.pad_leading("7", 3, "0")      # "007"
+String.pad_leading("abc", 6, "12")   # "121abc"
+```
+
+The text and the padding are counted apart, so a padding that joins a
+neighbouring cluster, such as a lone combining mark, leaves the result shorter.
+[Format.pad_left](/std/format#format-pad-left) repeats a fill of several
+graphemes whole instead of cutting it.
+
+### String.pad_trailing
+
+```el
+String.pad_trailing(text: string, count: usize, padding: string) -> string
+```
+
+Pads the text on the right, with the same counting as `String.pad_leading`:
+
+```el
+String.pad_trailing("ab", 4, ".")   # "ab.."
+```
+
+### String.repeat
+
+```el
+String.repeat(text: string, count: usize) -> string
+```
+
+Returns the text repeated `count` times. A count of 0 gives `""`. A result whose
+size overflows `usize` or cannot be allocated is an unrecoverable failure:
+
+```el
+String.repeat("ab", 3)   # "ababab"
+```
+
+### String.reverse
+
+```el
+String.reverse(text: string) -> string
+```
+
+Returns the grapheme clusters in reverse order, so combining marks and emoji
+sequences stay whole:
+
+```el
+String.reverse("héllo")   # "olléh"
+```
+
+### String.slice
+
+```el
+String.slice(text: string, start: usize, count: usize) -> string
+```
+
+Returns at most `count` grapheme clusters, starting at the zero-based cluster
+index `start`. Returns `""` when `start` is at or past the end. Indexes count
+clusters, not bytes or codepoints:
+
+```el
+String.slice("héllo", 1, 3)   # "éll"
+String.slice("héllo", 9, 3)   # ""
+```
+
+### String.at
+
+```el
+String.at(text: string, index: usize) -> Option[string]
+```
+
+Returns the grapheme cluster at the zero-based cluster index `index`, or `:none`
+when it is at or past the end:
+
+```el
+String.at("héllo", 1)   # {:some, "é"}
+String.at("héllo", 5)   # :none
+```
+
+### String.first
+
+```el
+String.first(text: string) -> Option[string]
+```
+
+Returns the first grapheme cluster, or `:none` for `""`:
+
+```el
+String.first("héllo")   # {:some, "h"}
+```
+
+### String.last
+
+```el
+String.last(text: string) -> Option[string]
+```
+
+Returns the last grapheme cluster, or `:none` for `""`. It walks the whole string:
+
+```el
+String.last("héllo")   # {:some, "o"}
+```
 
 ### String.to_integer
 
@@ -271,6 +502,6 @@ message wording can change; the byte offset has no separate public accessor.
 ## Notes
 
 EL performs no implicit normalization, case folding, or locale tailoring before
-segmentation. `downcase` uses the pinned Unicode scalar mappings. `replace`
-matches exact UTF-8 bytes. Both are independent of the host locale. The default
-UAX #29 rules operate directly on the source scalar sequence.
+segmentation. The case functions use the Unicode 17.0.0 mappings. Searching and
+replacing match exact UTF-8 bytes. None of them depends on the host locale. The
+default UAX #29 rules operate directly on the source scalar sequence.

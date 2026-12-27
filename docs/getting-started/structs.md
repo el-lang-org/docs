@@ -116,6 +116,8 @@ struct Node do
 end
 ```
 
+A recursive struct like this one can derive `Eq`, `Ord`, `Show`, and `Hash`.
+
 A direct field, tuple, fixed array, structural union, or user-defined value
 struct does not break a recursive layout cycle:
 
@@ -137,11 +139,13 @@ no manual `impl` is needed. Each protocol is implemented field by field:
 - `Ord` — a total order backing `<`, `<=`, `>`, and `>=`: fields compare
   lexicographically in declaration order, with a proper prefix sorting first.
 - `Show` — a readable conversion to `string`, used by `IO.print`, `IO.println`,
-  and `IO.report`. The output is human-readable diagnostics, not a stable
-  serialization format.
+  and `IO.report`. The text has the form `%User{id: 1, name: "Ada"}`. It is for
+  people, not a stable serialization format.
 - `Hash` — feeds every field, in declaration order, into the seeded hasher used
   by maps. It is consistent with derived `Eq`: values equal under `==` produce
   equivalent hash data.
+- `Record` — conversion to and from rows and JSON. See [Record](/std/record) for
+  the field types it supports.
 
 ```el
 @derive [Eq, Show, Hash]
@@ -156,7 +160,7 @@ other = %User{id: 2, name: "Grace"}
 
 first == second     # true
 first != other      # true
-IO.println(other)   # prints through derived Show
+IO.println(other)   # prints %User{id: 2, name: "Grace"}
 ```
 
 Ordering is decided by the earliest differing field:
@@ -172,31 +176,32 @@ end
 %Point{x: 1, y: 3} < %Point{x: 2, y: 0}   # true; x decides
 ```
 
-Deriving succeeds only when every participating field implements the requested
-protocol; otherwise the declaration is rejected at compile time. Deriving `Eq`
-for `User` above requires `Eq` for both `u64` and `string`. Because `f32` and
-`f64` implement none of `Eq`, `Ord`, or `Hash` (IEEE NaN violates the protocol
-laws), a floating-point field prevents deriving those protocols for its struct.
-`f32` and `f64` also lack `Show`; use `Format.float` for text:
+A derived implementation exists only when every field implements the protocol.
+`Eq` for `User` above needs `Eq` for both `u64` and `string`. The declaration
+itself is accepted either way; using an implementation that does not exist is the
+error: `E2120`, `E2139` for a comparison, or `E2123` for a map key.
+
+`f32` and `f64` implement none of `Eq`, `Ord`, and `Hash`, because IEEE NaN
+violates the protocol laws. They also lack `Show`; use `Format.float` for text:
 
 ```el
-# Rejected: f64 does not implement Show
+# Compiles, but Measurement has no Show: f64 has none.
 @derive [Show]
 struct Measurement do
 	value: f64
 end
 
-# Rejected: f64 implements neither Eq nor Hash
+# Compiles, but BadMeasurement has neither Eq nor Hash.
 @derive [Eq, Hash]
 struct BadMeasurement do
 	value: f64
 end
 ```
 
-A field whose type does not implement a protocol blocks derivation for it — for
-example, `Map[K, V]` implements `Eq` and `Show` but neither `Ord` nor `Hash`, so
-a struct with a map field can derive only the former two. Only a subset of
-protocols may be requested, such as `@derive [Show]`.
+`Map[K, V]` implements `Eq` and `Show` but neither `Ord` nor `Hash`, so a struct
+with a map field has only the first two. A union, `Option` included, implements
+only `Show`, so a struct with an `Option` field has no `Eq`, `Ord`, or `Hash`. You
+can also request a subset of the protocols, such as `@derive [Show]`.
 
 For generic structs, the generated implementation constrains
 the struct's type parameters, so it exists exactly where the field constraints

@@ -2,7 +2,8 @@
 
 The bundled plugin detects `.ell` files and connects Neovim 0.11+ to `el lsp`.
 It provides diagnostics for unsaved buffers, name completion, document
-formatting, and declared function-signature hover.
+formatting, and hover with the signature of functions, those of the standard
+library included.
 
 ## Build the server
 
@@ -70,8 +71,8 @@ after a valid `match` subject points at `match`. A malformed number such as
 `100abc` points at the complete token. An unknown value does not also produce a
 spurious `unit` result mismatch.
 
-After a successful check, unused bindings, unused private functions, and
-unreachable statements appear as warnings. A leading `_` exempts intentionally
+After a successful check, unused bindings, unused private functions, unreachable
+statements, and resources that are never closed appear as warnings. A leading `_` exempts intentionally
 unused bindings and functions. Errors suppress warnings. Unknown-name
 diagnostics can include `did you mean` help. See [Warnings and diagnostics](/getting-started/cli#warnings-and-diagnostics).
 

@@ -54,8 +54,12 @@ end
 - `String.empty(text)` is equivalent to `String.byte_size(text) == 0`.
 - `String.contains(text, pattern)` performs an exact, case-sensitive substring
   search over UTF-8 bytes; the empty pattern is contained in every string.
-- `String.downcase(text)` applies the pinned Unicode lowercase mapping and is
-  independent of the host locale.
+- `String.starts_with(text, prefix)` and `String.ends_with(text, suffix)` compare
+  byte for byte.
+- `String.downcase(text)`, `String.upcase(text)`, and `String.capitalize(text)` use
+  the bundled Unicode mappings and are independent of the host locale.
+- `String.trim(text)` removes Unicode whitespace at both ends; `trim_leading` and
+  `trim_trailing` remove it at one.
 - `String.replace(text, pattern, replacement)` consumes exact, non-overlapping
   UTF-8 matches from left to right; an empty pattern leaves the source
   unchanged.
@@ -71,7 +75,22 @@ String.split("abc", "")       # ["abc"] — empty separator does no split
 String.split("one two")       # ["one", "two"] — defaults to " "
 String.downcase("CAFÉ")       # "café"
 String.replace("a,b,c", ",", "-")   # "a-b-c"
+String.trim("  hi\n")         # "hi"
+Enum.join(["a", "b"], ", ")   # "a, b"
 ```
+
+`String.slice`, `String.at`, `String.first`, and `String.last` count grapheme
+clusters, so they never cut a character in half. `String.reverse` keeps clusters
+whole too:
+
+```el
+String.slice("héllo", 1, 3)   # "éll"
+String.at("héllo", 1)         # {:some, "é"}
+String.reverse("héllo")       # "olléh"
+```
+
+The [String reference](/std/string) lists padding, repetition, and prefix and suffix
+replacement.
 
 Use `String.graphemes` when the desired unit is a Unicode extended grapheme
 cluster rather than a literal separator match.
@@ -214,5 +233,5 @@ IO.println("pi = #{Format.float(Math.pi(), 2)}")
 IO.println(Format.pad_left("42", 5, "0"))
 ```
 
-See [Format](/std/format) for padding and precision and [JSON](/std/json) for
-JSON decoding, pretty printing, and compact encoding.
+See [Format](/std/format) for padding and precision, and [JSON](/std/json) for
+reading, building, and writing JSON.

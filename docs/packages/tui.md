@@ -78,9 +78,8 @@ A character payload is a whole grapheme. A lone Esc arrives after about 25 ms
 without more input. Raw mode turns Ctrl+C into `{:ctrl, {:char, "c"}}` rather
 than a signal. `:resize` arrives after the grid has its new dimensions.
 
-Matching a nested union requires a separate `match` for each union level.
-`{:key, :up}` is valid, but `{:key, {:char, "q"}}` receives `E2131`; match
-`{:key, press}` first and then match `press` in a helper.
+A pattern can reach into the nested unions, so one `match` can handle
+`{:key, :up}`, `{:key, {:char, "q"}}`, and `{:key, {:ctrl, {:char, "c"}}}`.
 
 `Tui.Key.press_name` and `Tui.Agent.parse_press` use names such as `up`, `f5`,
 `'a'`, and `ctrl+alt+'a'`. Modifiers appear in `ctrl`, `alt`, `shift` order,

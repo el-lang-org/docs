@@ -28,6 +28,46 @@ end
 either the protocol or the target type. Protocol signatures and implementation
 methods are public; `private fn` is invalid in either place.
 
+## Call a protocol method
+
+Call a method by its qualified name, `Protocol.method(args)`, or
+`Module.Protocol.method(args)` from another module. The argument types choose the
+implementation:
+
+```el
+text = Show.show(42) # "42"
+```
+
+A method whose `Self` appears only in the result takes it from the expected type,
+which an annotation or `::` gives:
+
+```el
+protocol Origin do
+	fn origin() -> Self
+end
+
+struct Point do
+	x: i64
+	y: i64
+end
+
+impl Origin for Point do
+	fn origin() -> Point do
+		%Point{x: 0, y: 0}
+	end
+end
+
+fn demo() -> i64 do
+	start: Point = Origin.origin()
+	start.x + (Origin.origin() :: Point).y
+end
+```
+
+Without an expected type, that call is `E2191`. A type without an implementation is
+`E2120`. Every method must mention `Self` in a parameter or its result; one that
+doesn't is `E2192`. `Protocol.method` without parentheses is a function value, as in
+`Enum.map(items, Show.show)`.
+
 ## Constrain generics
 
 Functions declare bounds with their type parameters:
@@ -101,7 +141,9 @@ end
 
 Overlapping implementations, specialization, and a derived implementation that
 conflicts with an explicit one are compile-time errors. Floats have no `Eq`,
-`Ord`, `Hash`, or `Show` implementation, so a float field prevents those derives.
+`Ord`, `Hash`, or `Show` implementation, `bytes` and `bits` have no `Show`, and
+unions have only `Show`. A struct with such a field lacks the same implementations,
+even when it derives them; see [Deriving](/getting-started/structs#deriving).
 
 ## Core and numeric protocols
 
@@ -111,6 +153,7 @@ conflicts with an explicit one are compile-time errors. Floats have no `Eq`,
 | `Show`, `Hash` | Diagnostic text and hashing |
 | `Iterable` | Iteration through `for` and `Enum` |
 | `Reader`, `Writer` | Recoverable byte I/O |
+| `Record` | [Conversion between structs, rows, and JSON](/std/record) |
 | `Send` | Compiler-derived permission to send values between actors |
 | `Concat` | `++` |
 | `Add`, `Sub`, `Mul`, `Div`, `Rem`, `Neg`, `Pow` | Arithmetic operators |
@@ -148,8 +191,9 @@ an actor boundary. An aggregate is sendable when its components are sendable.
 Actor-owned resources, mailboxes, and task handles are not sendable. An explicit
 `impl Send` is rejected with `E2182`.
 
-Function types satisfy `Send`, but a closure literal passed directly to
-`Actor.spawn`, `Actor.start`, or `Task.async` may capture only sendable values.
-An owned capture receives `E2183`. A stored closure still has runtime ownership
+Function types satisfy `Send`, but a closure literal that you pass directly to a
+function that runs it in another actor may capture only sendable values. An owned
+capture receives `E2183`. This covers the functions that start an actor or a task,
+`Supervisor.child`, and the handlers of the concurrent HTTP servers. A stored closure still has runtime ownership
 checks if it accesses another actor's resource. See [Actors and
 tasks](/getting-started/concurrency).

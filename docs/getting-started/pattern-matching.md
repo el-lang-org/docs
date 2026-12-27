@@ -93,6 +93,22 @@ V1 patterns include:
 Pattern bindings are local to their arm, and one pattern cannot bind the same
 name twice.
 
+Tuple patterns nest, also through a component that is itself a union:
+
+```el
+@type Key = {:char, string} | :up | :down
+@type Event = {:key, Key} | :tick
+
+fn describe(event: Event) -> string do
+	match event do
+		{:key, {:char, "q"}} -> "quit"
+		{:key, {:char, text}} -> "typed #{text}"
+		{:key, _} -> "arrow"
+		:tick -> "tick"
+	end
+end
+```
+
 ## String-prefix patterns
 
 A literal prefix can match a string and bind its entire remainder, including
