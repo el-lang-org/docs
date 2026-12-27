@@ -1,39 +1,31 @@
-import { fileURLToPath, URL } from 'node:url'
 import { defineConfig } from 'vitepress'
+import { codeTheme } from './code-theme'
 import { elLanguage } from './el-grammar'
+import { examplePaths } from './example-paths'
 
 export default defineConfig({
   title: 'EL — A Small Systems Programming Language',
   description: 'A small, statically typed, garbage-collected systems programming language',
   lang: 'en-US',
   cleanUrls: true,
+  appearance: 'force-dark',
+  scrollOffset: 86,
   head: [
-    ['meta', { name: 'theme-color', content: '#3b82f6' }],
+    ['meta', { name: 'theme-color', content: '#020306' }],
   ],
+  // Text would move when the fonts arrive after it.
+  transformHead: ({ assets }) => assets
+    .filter((asset) => asset.endsWith('.woff2') && /host-grotesk|m-plus-1-code/.test(asset))
+    .map((href) => ['link', { rel: 'preload', href, as: 'font', type: 'font/woff2', crossorigin: '' }]),
   markdown: {
     languages: [elLanguage],
-  },
-  vite: {
-    resolve: {
-      alias: [
-        {
-          find: /^.*\/VPHomeHero\.vue$/,
-          replacement: fileURLToPath(
-            new URL('./theme/components/VPHomeHero.vue', import.meta.url),
-          ),
-        },
-      ],
-    },
+    theme: codeTheme,
+    config: examplePaths,
+    // For the outline in the sidebar.
+    headers: { level: [2, 3] },
   },
   themeConfig: {
-    siteTitle: false,
-    outline: {
-      level: [2, 3],
-      label: 'On this page',
-    },
-    logo: '/logo.svg',
     nav: [
-      { text: 'Home', link: '/' },
       { text: 'Getting Started', link: '/getting-started/' },
       { text: 'Standard Library', link: '/std/' },
       { text: 'Packages', link: '/packages/tui' },
@@ -135,11 +127,6 @@ export default defineConfig({
         },
       ],
     },
-    footer: {
-      message: 'EL — a small systems programming language built for developer experience',
-      copyright: 'Documentation for the EL programming language',
-    },
-    socialLinks: [],
     search: {
       provider: 'local',
     },

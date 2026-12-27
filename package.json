@@ -10,6 +10,9 @@
     "check:stdlib": "node scripts/check-stdlib-docs.mjs"
   },
   "devDependencies": {
+    "@fontsource-variable/host-grotesk": "^6.0.0",
+    "@fontsource-variable/m-plus-1-code": "^6.0.0",
+    "typescript": "^5.9.3",
     "vitepress": "^1.6.4"
   }
 }
