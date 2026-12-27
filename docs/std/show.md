@@ -13,7 +13,7 @@ Show.show[T: Show](value: T) -> string
 
 Returns the diagnostic string representation of `value` through its
 statically selected `Show` implementation. A top-level string is unchanged;
-strings inside structural values are quoted, without escaping. A structural union implements
+strings inside structural values are quoted and escaped. A structural union implements
 `Show` when every member does, and displays its current member, so a `string`
 member is quoted. A derived implementation writes a struct as
 `%Name{field: value}`. Floats, `bytes`, and `bits` do not implement `Show`. The

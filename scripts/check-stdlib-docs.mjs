@@ -100,11 +100,15 @@ function collectPublicApi(source) {
       if (!match[1].includes('.native_')) names.add(match[1])
     }
   }
-  for (const match of intrinsics.matchAll(/names\.push\("([A-Z]\w*\.\w+)"/g)) names.add(match[1])
+  const pushed = [...intrinsics.matchAll(/names\.push\("([A-Z]\w*\.\w+)"/g)]
+  if (!pushed.length) throw new Error('Missing the compiler functions added with names.push')
+  for (const match of pushed) names.add(match[1])
   const [modules, operations] = ['INTEGER_MODULES', 'WRAPPING_FUNCTIONS'].map((constant) => {
     const block = intrinsics.match(new RegExp(`const ${constant}[^=]*= &?\\[([\\s\\S]*?)\\];`))?.[1]
     if (!block) throw new Error(`Missing compiler wrapping-function inventory ${constant}`)
-    return [...block.matchAll(/"(\w+)"/g)].map((match) => match[1])
+    const listed = [...block.matchAll(/"(\w+)"/g)].map((match) => match[1])
+    if (!listed.length) throw new Error(`Empty compiler wrapping-function inventory ${constant}`)
+    return listed
   })
   for (const module of modules) {
     for (const operation of operations) names.add(`${module}.${operation}`)
@@ -116,7 +120,8 @@ function collectPublicApi(source) {
     for (const match of body.matchAll(/"(\w+)"\s*=>/g)) names.add(match[1])
   }
   const calls = readFileSync(resolve(source, 'crates/el-types/src/checker/calls.rs'), 'utf8')
-  if (calls.includes('Some("rune")')) names.add('rune')
+  if (!calls.includes('Some("rune")')) throw new Error('Missing the rune conversion')
+  names.add('rune')
   const inventory = {}
   for (const name of [...names].sort()) {
     const module = name.split('.')[0]

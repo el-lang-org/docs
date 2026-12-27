@@ -55,7 +55,7 @@ breaks added:
 | --- | --- |
 | `version` | `1`, the version of this format. |
 | `diagnostics` | The errors or warnings, in the order of the text output. Empty for a clean package. |
-| `native_packages` | The packages that the text output names in `native FFI:` lines. |
+| `native_packages` | The packages that the text output names in `native FFI:` lines. Empty when the check fails. |
 
 Each diagnostic has all of these members:
 
@@ -64,7 +64,7 @@ Each diagnostic has all of these members:
 | `severity` | `"error"` or `"warning"`. |
 | `code` | The diagnostic code, or `null` for an error outside EL source, such as one in the lockfile. |
 | `message` | The message without its code and position. |
-| `file` | The path relative to the package, or `null`. |
+| `file` | The path relative to the package. In a dependency it starts with that package's namespace, as in `Dep/src/lib.ell`; in the standard library it is `stdlib/...`. `null` when there is no file. |
 | `span` | `start` and `end`, zero-based byte offsets with `end` exclusive, and the one-based `line` and `column` of `start`. `null` when there is no position. |
 | `labels` | Related places, each with `message`, `file`, and `span`. |
 | `notes` | A list of notes. |
@@ -178,8 +178,9 @@ Returns `map` with `key` set to `value`. A new key goes last; an existing one
 keeps its position. `map` itself does not change.
 ```
 
-An unknown name is an error with a `did you mean` suggestion. `el doc` covers the
-standard library, not your own packages.
+An unknown name is an error, with a `did you mean` suggestion when a similar name
+exists. `el doc` does not cover built-in protocols such as `Eq`, or your own
+packages.
 
 ## el lsp
 
@@ -287,9 +288,10 @@ Put the `defer` from the help text at the start of the arm. The warning covers
 The compiler warns only when it can see every use of the resource. Returning it,
 storing it, or passing it to your own function hands the duty to close it on, so no
 warning follows. A child process counts only when the function always waits for
-it, because closing a child ends it. There is also no warning in `main`, in a test, or in the body of an
-actor, because the resource is closed when those end. One closing call anywhere
-silences the warning, so a path that misses it is not found.
+it, because closing a child ends it. There is also no warning in `main`, in a
+test, or in the body of an actor, because files, sockets, and memory are released
+when those end. A child process that `main` leaves open keeps running. One closing
+call anywhere silences the warning, so a path that misses it is not found.
 
 ### Suggestions and recovery
 

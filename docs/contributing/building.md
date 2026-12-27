@@ -13,9 +13,9 @@ cd el
 
 ## Linux build prerequisites
 
-Linux x86_64 passes the Linux release checks on a development host. Linux arm64
-builds and runs with green threads, and those checks are still to be done. musl,
-Alpine, and cross-compilation are not supported.
+EL builds and runs on Linux x86_64, where it passes the full test suite, and on
+Linux arm64, which is less tested. musl, Alpine, and cross-compilation are not
+supported.
 
 A Linux build host needs:
 

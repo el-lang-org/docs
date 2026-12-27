@@ -17,9 +17,9 @@ language can still change in ways that break existing programs.
 
 | Host | Status |
 | --- | --- |
-| Darwin arm64 (`aarch64-apple-darwin`) | The qualified native target. |
-| Linux x86_64 (`x86_64-unknown-linux-gnu`), glibc 2.35 or newer | Builds and runs, and passes the Linux release checks on a development host. |
-| Linux arm64 (`aarch64-unknown-linux-gnu`), glibc 2.35 or newer | Builds and runs. The release checks are still to be done. |
+| Darwin arm64 (`aarch64-apple-darwin`) | Supported. |
+| Linux x86_64 (`x86_64-unknown-linux-gnu`), glibc 2.35 or newer | Works, and passes the full test suite. |
+| Linux arm64 (`aarch64-unknown-linux-gnu`), glibc 2.35 or newer | Builds and runs; less tested. |
 
 musl, Alpine, Windows, and cross-compilation are not supported.
 

@@ -19,9 +19,10 @@ There is no shell. The arguments reach the program as they are, so nothing is
 quoted, split, or expanded.
 
 A child belongs to the actor that started it, like a file or a socket. Use it
-from that actor and release it with `Subprocess.close`. When an actor ends
-without closing a child, the runtime kills the child and collects it, so no
-process is left behind.
+from that actor and release it with `Subprocess.close`. When an actor other than
+`main` ends without closing a child, the runtime kills the child and collects it.
+When `main` returns, the program ends at once, and children that are still open
+keep running. Close them, or wait for them, before `main` returns.
 
 ## Types
 
@@ -126,8 +127,8 @@ set.
 Returns `{:ok, child}` or `{:error, reason, message}`. `reason` is `:not_found`
 when the program or the working directory does not exist, `:permission_denied`
 when it may not be run, `:invalid_input` when a program, argument, variable, or
-directory contains a NUL character or is empty where it must not be, and
-`:other` for anything else. The message names the program, for example `"spawn
+directory contains a NUL character or is empty where it must not be, or when a
+variable name contains `=`, and `:other` for anything else. The message names the program, for example `"spawn
 nosuch: no such file or directory"`. Release the child with `Subprocess.close`.
 
 ```el

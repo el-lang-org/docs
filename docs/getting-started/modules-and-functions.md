@@ -218,7 +218,8 @@ prelude. A local binding shadows a bare function name. Qualified public names
 remain available. Every package in a resolved graph has a distinct root namespace.
 
 The names of the [standard library modules](/std/), such as `JSON`, `Record`, and
-`Task`, are reserved against package declarations and dependency root namespaces. The prelude provides
+`Task`, are reserved against package declarations and dependency root namespaces,
+except for the protocols `Reader`, `Writer`, and `Show`. The prelude provides
 qualified functions, with no bare function imports.
 
 Structs, aliases, protocols, implementations, and ordinary struct fields are

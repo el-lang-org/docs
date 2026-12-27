@@ -25,7 +25,7 @@ Map.new[K: Eq + Hash, V]() -> Map[K, V]
 Creates an empty map. The key and value types come from the expected type:
 
 ```el
-empty: Map[string, i64] = Map.new()   # {}
+empty: Map[string, i64] = Map.new()   # %{}
 ```
 
 ### Map.fetch

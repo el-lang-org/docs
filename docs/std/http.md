@@ -168,6 +168,11 @@ end
 | `deadline` | How long the handler may take for a request, in milliseconds. 0 or less sets no limit. | 30000 for every request |
 | `stop_on_sigterm` | Whether SIGTERM starts a graceful stop instead of ending the program. | `true` |
 
+The `deadline` function runs before the handler. If it fails, the connection closes
+without a response. Once one server has turned on `stop_on_sigterm`, SIGTERM stops
+every concurrent server in the program, for the rest of its run. `serve_concurrent`
+always turns it on.
+
 What a client sees:
 
 - **Keep-alive:** a connection serves requests until the client or the handler's
@@ -209,8 +214,9 @@ program receives SIGTERM (with `stop_on_sigterm`) or any actor calls
 `Http.request_stop()`; the server notices within about 100 ms. Then it:
 
 1. closes `listener`, so new connections are refused;
-2. closes keep-alive connections that wait for their next request;
-3. lets requests in flight finish and answers them with `Connection: close`;
+2. closes connections that wait for a request or have not sent one completely;
+3. lets handlers that are running finish and answers their requests with
+   `Connection: close`;
 4. kills the connections and handlers that remain after `drain_millis`.
 
 Returns `{:ok, unit}` once every connection has ended, or 1000 ms after the hard

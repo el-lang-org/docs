@@ -70,7 +70,7 @@ IO.inspect(["ready", "waiting"]) # ["ready", "waiting"]
 ```
 
 Top-level strings print without added quotes. Strings nested in tuples,
-collections, and derived struct output are quoted, without escaping. A derived
+collections, and derived struct output are quoted and escaped. A derived
 struct prints as `%Name{field: value}`. Collections print recursively as
 `{a, b}`, `[a, b]`, `#[a, b]`, `Slice[a, b]`, and `%{key => value}`. Maps keep
 insertion order. These are diagnostic forms with no stable serialization

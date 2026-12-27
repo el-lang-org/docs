@@ -1,7 +1,6 @@
 # Process
 
 Process arguments and environment access. To start other programs, use
-[Subprocess](/std/subprocess). To start other programs, use
 [Subprocess](/std/subprocess).
 
 ## Functions

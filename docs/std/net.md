@@ -216,8 +216,10 @@ as connected streams.
 
 `connect_tls` checks the certificate chain against system trust and verifies
 the host name. Verification cannot be disabled. The connection timeout includes
-the handshake. A TLS timeout cancels and closes the stream. Server TLS, client
-identities, and custom trust roots remain deferred.
+the handshake. A TLS timeout cancels and closes the stream. Server TLS and client
+identities are not supported, and there is no function to set trust roots. On
+Linux, OpenSSL reads them from `SSL_CERT_FILE` and `SSL_CERT_DIR` when those are
+set.
 
 ## Stream I/O and cleanup
 

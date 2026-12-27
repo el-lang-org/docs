@@ -593,7 +593,7 @@ value = I64.wrapping_shr(input, 1) # -1
 
 ## Isize wrapping functions
 
-These examples use the supported 64-bit Darwin arm64 target.
+These examples assume a 64-bit target, which every supported host is.
 
 ### Isize.wrapping_add
 
@@ -1040,7 +1040,7 @@ value = U64.wrapping_shr(input, 1) # 4
 
 ## Usize wrapping functions
 
-These examples use the supported 64-bit Darwin arm64 target.
+These examples assume a 64-bit target, which every supported host is.
 
 ### Usize.wrapping_add
 

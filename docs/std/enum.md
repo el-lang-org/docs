@@ -61,7 +61,7 @@ Enum.at[I: Iterable](values: I, index: usize) -> Option[Iterable.Item[I]]
 
 Finds the item at a zero-based `usize` position. Returns `{:some, item}` when
 that position exists, `:none` otherwise, and stops after finding the requested
-item. An array, a slice, and `bytes` are read without a traversal. An array, a slice, and `bytes` are read without a traversal.
+item. An array, a slice, and `bytes` are read without a traversal.
 
 ```el
 second: Option[i64] = Enum.at([10, 20, 30], 1)   # {:some, 20}

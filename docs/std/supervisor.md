@@ -20,7 +20,6 @@ Describes a child that runs `body` with its own mailbox for messages of type
 `M`. Each start spawns the body linked to the supervisor and binds `name` to
 it. `body` runs again from the start after every restart, with an empty
 mailbox; messages queued for the old child are lost. A closure literal passed
-here may capture only `Send` values. A closure literal passed
 here may capture only `Send` values.
 
 ```el

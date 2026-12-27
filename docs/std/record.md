@@ -77,7 +77,8 @@ integer`.
 - Kinds do not convert: the string `"1"` does not load into an integer field.
 - An integer loads into any integer field whose width holds it. It loads into a
   float field only when the float holds it exactly.
-- A float loads into an `f32` field by rounding to the nearest value.
+- A float loads into an `f32` field by rounding to the nearest value. One past the
+  `f32` range becomes infinite, which JSON writes as `null`.
 - An atom field accepts only the names in its type.
 
 ## Types
@@ -159,7 +160,9 @@ Record.load_json[T](value: JSON.Value, codec: Record.Codec[T]) -> Record.Loaded[
 Loads a `T` from a JSON object with `codec`. A string becomes an atom in an atom
 field, and base64 text becomes bytes in a `bytes` field, at any depth. The
 [loading rules](#loading-rules) then apply. A document that is not an object
-fails with a message such as `expected an object, found an array`.
+fails with a message such as `expected an object, found an array`. A repeated key or
+a number past the `f64` range fails first, wherever it is in the document, also
+under a key that the struct does not have.
 
 ```el
 @derive [Record]

@@ -8,7 +8,8 @@ counts the allocations of a single actor.
 
 Every count and duration grows from the start of the program, so take two
 snapshots and subtract. The actor and mailbox fields marked as gauges hold the
-value at the moment of the sample. No field holds a message, an address, or a
+value at the moment of the sample. `workers` is the current number and
+`gc_pause_max_ns` the maximum so far, so read those directly. No field holds a message, an address, or a
 request's contents.
 
 ```el

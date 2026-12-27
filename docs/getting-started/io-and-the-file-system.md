@@ -131,8 +131,10 @@ EL build: hello 0.1.0 commit 3f2a9c1d7e4b (el 0.1.0 8416acccdb19)
 
 The location names the source file and its one-based line and column. The second
 line names the package, its version and source commit, and the compiler that built
-it, so a report from another machine tells you which code failed. Output that the
-program wrote before the failure is flushed first. Single-file
+it, so a report from another machine tells you which code failed. Before the
+process exits, the runtime also writes out what the program had printed to standard
+output. In a log that holds both streams, that output can come after the report.
+Single-file
 `elc` builds also report locations in embedded prelude files. A failure without
 a source operation, such as stack overflow, prints the category alone. The
 runtime does not print a backtrace or run pending `defer` actions.

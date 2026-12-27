@@ -141,8 +141,9 @@ end
 
 Overlapping implementations, specialization, and a derived implementation that
 conflicts with an explicit one are compile-time errors. Floats have no `Eq`,
-`Ord`, `Hash`, or `Show` implementation, so a float field prevents those derives.
-`bytes` and `bits` have no `Show`.
+`Ord`, `Hash`, or `Show` implementation, `bytes` and `bits` have no `Show`, and
+unions have only `Show`. A struct with such a field lacks the same implementations,
+even when it derives them; see [Deriving](/getting-started/structs#deriving).
 
 ## Core and numeric protocols
 
