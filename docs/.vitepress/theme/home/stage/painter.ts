@@ -10,6 +10,8 @@ export interface Mark {
 export interface Painter {
   /** Whether there is time to draw this at every frame. */
   readonly isFast: boolean
+  /** Set for a while to draw sooner, if not as well. */
+  isRough?: boolean
   /** Keeps the points until they change. */
   setPoints(positions: Float32Array, colors: Float32Array, sizes: Float32Array): void
   /** Keeps lines, two points each. */
@@ -196,6 +198,7 @@ class WebGLPainter implements Painter {
 /** Draws the same points without WebGL. Too slow for motion, so it paints only when something changes. */
 class CanvasPainter implements Painter {
   readonly isFast = false
+  isRough = false
   private positions = new Float32Array()
   private colors = new Float32Array()
   private sizes = new Float32Array()
@@ -226,7 +229,7 @@ class CanvasPainter implements Painter {
 
   points() {
     const { context, positions, colors, sizes } = this
-    for (let i = 0; i < sizes.length; i++) {
+    for (let i = 0; i < sizes.length; i += this.isRough ? 4 : 1) {
       if (!sizes[i]) continue
       const j = i * 3
       const { x, y } = project([positions[j], positions[j + 1], positions[j + 2]], this.matrix, this.viewport)

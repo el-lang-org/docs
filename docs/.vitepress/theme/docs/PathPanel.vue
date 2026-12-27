@@ -52,13 +52,16 @@ function addButton(example: Example) {
     Object.assign(document.createElement('span'), { textContent: `${steps} steps, ${ways} ${ways === 1 ? 'way' : 'ways'} out` }),
     Object.assign(document.createElement('span'), { textContent: 'Show the paths' }),
   )
-  button.onclick = async () => {
+  button.onclick = async (event) => {
     show(example)
-    if (isBeside()) return
-    // The sheet covers the lower part of the screen, so bring the code above it.
-    window.scrollBy({ top: example.element.getBoundingClientRect().top - 66 })
     opener = button
-    open.value = true
+    if (!isBeside()) {
+      // The sheet covers the lower part of the screen, so bring the code above it.
+      window.scrollBy({ top: example.element.getBoundingClientRect().top - 66 })
+      open.value = true
+    } else if (event.detail) {
+      return // A mouse is there already.
+    }
     await nextTick()
     panel.value?.querySelector<HTMLElement>('.graphs')?.focus({ preventScroll: true })
   }
@@ -113,7 +116,7 @@ function followScroll() {
 }
 
 function onKeydown(event: KeyboardEvent) {
-  if (event.key === 'Escape' && open.value) close()
+  if (event.key === 'Escape' && (open.value || panel.value?.matches(':focus-within'))) close()
 }
 
 onMounted(() => {
@@ -131,7 +134,7 @@ onUnmounted(() => {
   <aside v-show="examples.length" ref="panel" class="path-panel" :class="{ open }" aria-label="Paths through the example">
     <button class="close" type="button" @click="close">Close</button>
     <p>Every path through the example, as the compiler sees it. Point at a step to find it in the code.</p>
-    <div class="graphs" tabindex="-1" @pointerleave="point(-1, -1)">
+    <div class="graphs" tabindex="-1" role="group" aria-label="Steps" @pointerleave="point(-1, -1)">
       <figure v-for="(graph, g) in drawings" :key="`${current?.element.dataset.paths}-${g}`">
         <figcaption>{{ graph.name || 'This block' }}</figcaption>
         <svg
@@ -152,7 +155,7 @@ onUnmounted(() => {
             :transform="`translate(${node.x} ${node.y})`"
             tabindex="0"
             role="img"
-            :aria-label="node.label"
+            :aria-label="node.description"
             @pointerenter="point(g, n)"
             @click="point(g, n)"
             @focus="point(g, n)"

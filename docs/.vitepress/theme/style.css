@@ -313,6 +313,68 @@ pre {
   }
 }
 
+/* Dark text on white, and only the page itself. */
+@media print {
+  :root {
+    color-scheme: light;
+    --space: #fff;
+    --ink: #000;
+    --dim: #555;
+    --hot: #b33c00;
+    --ice: #1c4f9c;
+    --line: rgb(0 0 0 / 25%);
+    --vp-c-text-2: #333;
+    --vp-code-color: #000;
+    --vp-code-bg: none;
+    --vp-code-block-bg: none;
+  }
+
+  .skip-link,
+  .site-header,
+  .sidebar,
+  .path-panel,
+  .page-outline,
+  .neighbors,
+  .vp-doc .show-paths,
+  .vp-doc button.copy {
+    display: none !important;
+  }
+
+  .doc-page.doc-page {
+    display: block;
+  }
+
+  .doc-page .article {
+    max-width: none;
+    padding: 0;
+  }
+
+  .vp-doc.vp-doc,
+  .home *,
+  .vp-doc.vp-doc :is(h1, h2, h3, h4),
+  .vp-doc.vp-doc pre span {
+    color: #000 !important;
+  }
+
+  .vp-doc.vp-doc h1 {
+    font-size: 40px;
+  }
+
+  .vp-doc.vp-doc :is(h1, h2, h3, h4) {
+    break-after: avoid;
+  }
+
+  .vp-doc.vp-doc div[class*='language-'][class] {
+    padding-bottom: 0;
+    box-shadow: inset 0 0 0 1px var(--line);
+  }
+
+  .vp-doc.vp-doc pre,
+  .vp-doc.vp-doc pre code {
+    white-space: pre-wrap;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,

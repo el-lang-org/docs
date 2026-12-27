@@ -48,3 +48,6 @@ export function project([x, y, z]: Point, matrix: Float32Array, { width, height 
   const distance = at(3)
   return { x: (at(0) / distance / 2 + 0.5) * width, y: (0.5 - at(1) / distance / 2) * height, distance }
 }
+
+/** Phones, held either way: the picture is above the text and not beside it. Matches the rules in home.css. */
+export const isNarrow = () => window.matchMedia('(max-width: 820px), (max-height: 500px)').matches
