@@ -15,7 +15,7 @@ export const snippets = {
 |> IO.println()
 > [{:ok, 3}, {:ok, 5}, {:error, "no soup"}]
 
-@type Price = {:ok, i64} | {:error, string}
+type Price = {:ok, i64} | {:error, string}
 
 fn price(item: string) -> Price do
 	match item do
@@ -29,7 +29,7 @@ end`,
 n := n + 1
 ! error[E2104]: cannot assign to immutable local \`n\`
 
-@type Inbox = Mailbox.Mailbox[i64]
+type Inbox = Mailbox.Mailbox[i64]
 
 fn sum(inbox: Inbox, total: i64) -> unit do
 	sum(inbox, total + Mailbox.receive(inbox))
@@ -78,7 +78,7 @@ Actor.send_named(name, 100)
 Actor.send_named(name, 100) # restarted
 > 100`,
 
-  errors: `@type Half = {:ok, i64} | {:error, string}
+  errors: `type Half = {:ok, i64} | {:error, string}
 
 fn half(n: i64) -> Half do
 	if n % 2 == 0 do

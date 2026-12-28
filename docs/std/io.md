@@ -121,7 +121,7 @@ These process-owned handles are shared by actors. EL programs do not close them.
 `ErrorReason = :other`. `IO.Stdout` and `IO.Stderr` implement `Writer` with:
 
 ```el
-@type IO.WriteErrorReason = :broken_pipe | :out_of_space | :other
+type IO.WriteErrorReason = :broken_pipe | :out_of_space | :other
 ```
 
 Standard-stream operations run inside runtime critical sections, so an actor
@@ -245,7 +245,7 @@ end
 ## Buffered input
 
 ```el
-@type IO.LineSource = IO.Stdin | File.Reader
+type IO.LineSource = IO.Stdin | File.Reader
 ```
 
 ### IO.binread_line

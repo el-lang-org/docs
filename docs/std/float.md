@@ -7,7 +7,7 @@ operations such as `Float.sqrt` keep their meaning.
 ## Error reasons
 
 ```el
-@type ParseErrorReason = :invalid_float | :out_of_range
+type ParseErrorReason = :invalid_float | :out_of_range
 ```
 
 `Float.ParseErrorReason` is the reason type in a parsing error. Messages explain

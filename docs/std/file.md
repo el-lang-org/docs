@@ -6,11 +6,11 @@ Use [IO](/std/io#generic-readers-and-writers) to read or write an open handle.
 ## Failure reasons
 
 ```el
-@type File.ReadErrorReason = :not_found | :permission_denied | :is_directory | :other
-@type File.WriteErrorReason =
+type File.ReadErrorReason = :not_found | :permission_denied | :is_directory | :other
+type File.WriteErrorReason =
 	:not_found | :permission_denied | :is_directory | :out_of_space | :other
-@type File.StreamReadErrorReason = :closed | :is_directory | :other
-@type File.StreamWriteErrorReason = :closed | :out_of_space | :other
+type File.StreamReadErrorReason = :closed | :is_directory | :other
+type File.StreamWriteErrorReason = :closed | :out_of_space | :other
 ```
 
 Failures return `{:error, reason, message}`. Match the reason for control flow
