@@ -7,7 +7,7 @@ requirements to that protocol.
 ## Error reasons
 
 ```el
-@type ParseErrorReason = :invalid_base | :invalid_integer | :out_of_range
+type ParseErrorReason = :invalid_base | :invalid_integer | :out_of_range
 ```
 
 `Integer.ParseErrorReason` is the reason type in a parsing error. Messages

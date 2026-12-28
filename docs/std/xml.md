@@ -12,7 +12,7 @@ struct Element do
 	children: [Xml.Node]
 end
 
-@type Node = {:element, Xml.Element} | {:text, string} | {:cdata, string} |
+type Node = {:element, Xml.Element} | {:text, string} | {:cdata, string} |
 	{:comment, string} | {:instruction, string} | {:doctype, string}
 
 struct Document do

@@ -2,13 +2,13 @@
 
 ## Type aliases
 
-`@type` creates a transparent alias, not a distinct nominal type:
+`type` creates a transparent alias, not a distinct nominal type:
 
 ```el
-@type UserId = u64
-@type ParseResult = {:ok, i64} | {:error, string}
-@type Result[A, E] = {:ok, A} | {:error, E}
-@type Maybe[A] = {:just, A} | :nothing
+type UserId = u64
+type ParseResult = {:ok, i64} | {:error, string}
+type Result[A, E] = {:ok, A} | {:error, E}
+type Maybe[A] = {:just, A} | :nothing
 ```
 
 Transparent aliases must be **acyclic**, including cycles beneath a managed
@@ -26,8 +26,8 @@ equal. Concrete invariant applications with different arguments are therefore
 valid:
 
 ```el
-@type NumberList = [i64] | [f64]
-@type TaggedValue = {:ok, i64} | {:ok, string}
+type NumberList = [i64] | [f64]
+type TaggedValue = {:ok, i64} | {:ok, string}
 ```
 
 Physical representation does not determine disjointness; injection records a
@@ -86,17 +86,17 @@ aliases are all invalid because their generic alternatives can overlap after
 substitution:
 
 ```el
-@type Either[A, B] = A | B
-@type Optional[A] = A | :none
-@type SpecialBox[A] = Box[A] | Box[i64]
+type Either[A, B] = A | B
+type Optional[A] = A | :none
+type SpecialBox[A] = Box[A] | Box[i64]
 ```
 
 For `SpecialBox`, the diagnostic identifies `A = i64` as the witness that makes
 both members equal. Recursive aliases are also rejected:
 
 ```el
-@type Loop = Loop
-@type RecursiveList = [RecursiveList]
+type Loop = Loop
+type RecursiveList = [RecursiveList]
 ```
 
 Express managed recursion through a nominal struct field instead.
@@ -107,7 +107,7 @@ A tuple slot can contain a closed union of atoms. Construction and patterns
 can name one atom from that union:
 
 ```el
-@type LoadResult = {:ok, string} | {:error, :not_found | :invalid_utf8 | :other, string}
+type LoadResult = {:ok, string} | {:error, :not_found | :invalid_utf8 | :other, string}
 
 # Returns text from path, or the read failure and a message.
 fn load(path: string) -> LoadResult do

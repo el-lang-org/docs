@@ -73,7 +73,7 @@ IO.println(JSON.format(JSON.object([{"answer", JSON.int(42)}])))
 ## Look inside a value
 
 ```el
-@type JSON.View =
+type JSON.View =
 	:null | {:bool, bool} | {:int, i64} | {:uint, u64} | {:float, f64} |
 	{:string, string} | {:array, [JSON.Value]} | {:object, [{string, JSON.Value}]}
 ```

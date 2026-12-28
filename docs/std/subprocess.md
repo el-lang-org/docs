@@ -27,13 +27,13 @@ keep running. Close them, or wait for them, before `main` returns.
 ## Types
 
 ```el
-@type Subprocess.Stdio = :inherit | :null | :pipe
-@type Subprocess.Signal = :term | :kill | :int | :hup
-@type Subprocess.Status = {:exited, i32} | {:signaled, i32}
-@type Subprocess.SpawnErrorReason = :not_found | :permission_denied | :invalid_input | :other
-@type Subprocess.ReadErrorReason = :closed | :other
-@type Subprocess.WriteErrorReason = :closed | :broken_pipe | :other
-@type Subprocess.Stream = Subprocess.Child | Subprocess.Input | Subprocess.Output
+type Subprocess.Stdio = :inherit | :null | :pipe
+type Subprocess.Signal = :term | :kill | :int | :hup
+type Subprocess.Status = {:exited, i32} | {:signaled, i32}
+type Subprocess.SpawnErrorReason = :not_found | :permission_denied | :invalid_input | :other
+type Subprocess.ReadErrorReason = :closed | :other
+type Subprocess.WriteErrorReason = :closed | :broken_pipe | :other
+type Subprocess.Stream = Subprocess.Child | Subprocess.Input | Subprocess.Output
 ```
 
 `Status` is `{:exited, code}` with the exit code from 0 to 255, or

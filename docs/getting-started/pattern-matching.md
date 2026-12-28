@@ -96,8 +96,8 @@ name twice.
 Tuple patterns nest, also through a component that is itself a union:
 
 ```el
-@type Key = {:char, string} | :up | :down
-@type Event = {:key, Key} | :tick
+type Key = {:char, string} | :up | :down
+type Event = {:key, Key} | :tick
 
 fn describe(event: Event) -> string do
 	match event do

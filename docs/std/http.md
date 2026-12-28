@@ -53,9 +53,9 @@ alongside HTTP reasons. Messages contain details such as the malformed field
 or unsupported scheme; their wording is not a control-flow contract.
 
 ```el
-@type Http.ReadErrorReason =
+type Http.ReadErrorReason =
 	:malformed | :header_too_large | :body_too_large | :timed_out | :closed | :connection_reset | :other
-@type Http.RequestErrorReason =
+type Http.RequestErrorReason =
 	:malformed | :header_too_large | :body_too_large | :unsupported_scheme |
 	:connection_refused | :host_not_found | :timed_out | :tls_failed |
 	:certificate_invalid | :closed | :connection_reset | :other

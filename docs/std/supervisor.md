@@ -7,7 +7,7 @@ stays the same across replacements.
 ## Functions
 
 ```el
-@type Supervisor.Event = {:child_exit, Actor.Id, Actor.Exit} | :stop
+type Supervisor.Event = {:child_exit, Actor.Id, Actor.Exit} | :stop
 ```
 
 ### Supervisor.child

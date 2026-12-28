@@ -84,19 +84,19 @@ integer`.
 ## Types
 
 ```el
-@type Record.Value =
+type Record.Value =
 	:null | {:bool, bool} | {:int, i64} | {:uint, u64} | {:float, f64} |
 	{:string, string} | {:bytes, bytes} | {:atom, string} |
 	{:list, Record.Items} | {:row, Record.Row}
-@type Record.IntWidth = :i8 | :i16 | :i32 | :i64 | :isize
-@type Record.UintWidth = :u8 | :u16 | :u32 | :u64 | :usize
-@type Record.FloatWidth = :f32 | :f64
-@type Record.Kind =
+type Record.IntWidth = :i8 | :i16 | :i32 | :i64 | :isize
+type Record.UintWidth = :u8 | :u16 | :u32 | :u64 | :usize
+type Record.FloatWidth = :f32 | :f64
+type Record.Kind =
 	:bool | {:int, Record.IntWidth} | {:uint, Record.UintWidth} |
 	{:float, Record.FloatWidth} | :string | :bytes | {:atoms, [string]} |
 	{:option, Record.Elem} | {:list, Record.Elem} | {:map, Record.Elem} |
 	{:record, string, [Record.Field]}
-@type Record.Loaded[T] = {:ok, T} | {:error, :invalid, string}
+type Record.Loaded[T] = {:ok, T} | {:error, :invalid, string}
 ```
 
 These structs belong to `Record`. `Codec.name` is the struct's declared name, and

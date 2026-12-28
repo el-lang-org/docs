@@ -54,7 +54,7 @@ console.log(`${examples.size} examples, ${compiled} compile on their own, ${Obje
 
 /** The graphs of an example's functions, or null when it doesn't compile alone. */
 async function graphsOf(code) {
-  const declares = /^(private )?(fn|module|struct|protocol|impl|test)\b|^@/m.test(code)
+  const declares = /^(private )?(fn|module|struct|protocol|impl|test|type)\b|^@/m.test(code)
   if (declares && !/^(private )?fn /m.test(code)) return null
   const module = /^module (\S+)/m.exec(code)?.[1] ?? 'Main'
   // Statements on their own go into a function, indented by one tab.

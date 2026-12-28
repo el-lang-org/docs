@@ -269,8 +269,8 @@ no `Eq`, `Ord`, `Hash`, or `Show` implementation.
 ## Failure reasons and ownership
 
 ```el
-@type Net.ReadErrorReason = :timed_out | :closed | :connection_reset | :other
-@type Net.WriteErrorReason = :timed_out | :closed | :connection_reset | :broken_pipe | :other
+type Net.ReadErrorReason = :timed_out | :closed | :connection_reset | :other
+type Net.WriteErrorReason = :timed_out | :closed | :connection_reset | :broken_pipe | :other
 ```
 
 These are the associated reasons for `Reader` and `Writer` on `Net.Stream`.

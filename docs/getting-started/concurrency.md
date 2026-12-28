@@ -70,7 +70,7 @@ Save this as `counter.ell`:
 ```el
 module Main
 
-@type Message = {:add, i64} | {:get, Actor.Reply[i64]} | :stop
+type Message = {:add, i64} | {:get, Actor.Reply[i64]} | :stop
 
 # Starts a counter, adds five, prints its state, and requests shutdown.
 fn main() do

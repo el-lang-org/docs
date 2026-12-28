@@ -325,7 +325,7 @@ See the [counter example](/getting-started/concurrency#call-a-stateful-actor).
 ## Monitor and kill
 
 ```el
-@type Actor.Exit = :normal | :killed | :noproc | {:panic, string} | {:foreign_crash, i32}
+type Actor.Exit = :normal | :killed | :noproc | {:panic, string} | {:foreign_crash, i32}
 ```
 
 ### Actor.monitor
